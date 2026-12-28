@@ -1,0 +1,117 @@
+{
+// ---- EDIT HERE: WhatsApp number, styles, colours and prices ----
+const WHATSAPP='233248928277';
+const FABRIC={Charcoal:'#3b4648',Sand:'#cfa983',White:'#f4f2f0',Navy:'#1e2a52',Wine:'#6f1730','Royal blue':'#24489a','Sky blue':'#9db9d6',Green:'#1f4f3d',Gold:'#c08f33',Black:'#1c1a1d'};
+const THREAD={Gold:'#e2c07f',Bronze:'#8a6444',Silver:'#c9ced4',White:'#ffffff',Rose:'#a8485a',Black:'#1c1a1d',Navy:'#1e2a52'};
+// add price:'GHS ...' to any style to show it
+const STYLES=[
+ {img:'images/agbada-charcoal.jpg',name:'Charcoal agbada',text:'Gold geometric embroidery',d:{type:'agbada',fabric:'Charcoal',trim:'Black',thread:'Gold',motif:'arches',layout:'neck',sleeve:'long',head:'cap'}},
+ {img:'images/agbada-sand.jpg',name:'Sand agbada',text:'Bronze embroidered neckline',d:{type:'agbada',fabric:'Sand',trim:'Bronze',thread:'Gold',motif:'circles',layout:'neck',sleeve:'long',head:'cap'}},
+ {img:'images/kaftan-navy-cream.jpg',name:'Navy and cream kaftan',text:'Short sleeves, wine floral panel',d:{type:'kaftan',fabric:'Navy',trim:'Wine',thread:'Rose',motif:'floral',layout:'panel',sleeve:'short',head:'hair',yoke:'#e9dfc8'}},
+ {img:'images/kaftan-white-stripe.jpg',name:'White kaftan, blue stripe',text:'Short sleeves, patterned strip',d:{type:'kaftan',fabric:'White',trim:'Wine',thread:'Gold',motif:'diamonds',layout:'stripe',sleeve:'short',head:'cap',stripe:'#24489a'}},
+ {img:'images/kaftan-white-panel.jpg',name:'White kaftan, navy panel',text:'Long sleeves, black trim',d:{type:'kaftan',fabric:'White',trim:'Navy',thread:'Silver',motif:'dots',layout:'panel',sleeve:'long',head:'hair',edge:'#1c1a1d'}},
+ {img:'images/3d-suit.jpg',name:'Two-button suit',text:'Shown as a 3D preview',d:{type:'suit',fabric:'Navy',trim:'Wine',thread:'Gold',motif:'none',layout:'plain',sleeve:'long',head:'hair'}},
+ {img:'images/3d-shirt.jpg',name:'Official shirt and trousers',text:'Shown as a 3D preview',d:{type:'shirt',fabric:'Sky blue',trim:'White',thread:'White',motif:'none',layout:'plain',sleeve:'long',head:'hair'}},
+ {img:'images/3d-dress.jpg',name:'Ladies\' flared dress',text:'Shown as a 3D preview',d:{type:'dress',fabric:'Wine',trim:'Gold',thread:'Wine',motif:'diamonds',layout:'neck',sleeve:'short',head:'hair'}}];
+// ---- END OF EDIT AREA ----
+THREAD.Wine=FABRIC.Wine;const TRIM={...FABRIC,...THREAD};
+const TYPES=[['agbada','Agbada'],['kaftan','Kaftan'],['suit','Suit'],['shirt','Shirt'],['dress','Dress']],LAY=[['neck','Neck and chest'],['panel','Chest panel'],['stripe','Side stripe'],['plain','Plain']],MOT=[['arches','Arches'],['circles','Circles'],['diamonds','Diamonds'],['floral','Floral'],['dots','Dots']],SLV=[['long','Long'],['short','Short']],HEAD=[['cap','Cap'],['hair','Hair'],['none','No hair']];
+const SKIN=['#3f261b','#573524','#6f4732','#8a5a3e','#a87450','#c99a76','#e6c3a4'];
+const SIZE=[['height','Height','Without shoes'],['weight','Weight','In kilograms'],['neck','Neck','Around the base, one finger under the tape'],['shoulder','Shoulder','Across the back, edge to edge'],['chest','Chest','Around the fullest part, arms down'],['waist','Waist','Where trousers sit'],['hip','Hip','Around the widest part'],['sleeve','Sleeve','Shoulder edge to wrist'],['top','Top length','Shoulder to where the hem should fall'],['trouser','Trouser length','Waist to ankle, on the outside']];
+const $=i=>document.getElementById(i),wa=t=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let st={d:{...STYLES[0].d},style:STYLES[0].name,sex:'men',skin:SKIN[2],unit:'in',m:{height:175,weight:75},own:{}},view=null,photo=null;
+try{const s=JSON.parse(localStorage.getItem('kgk-fit'));if(s?.d&&s.m&&s.own)st={...st,...s}}catch{}
+const keep=()=>{try{localStorage.setItem('kgk-fit',JSON.stringify(st))}catch{}};
+const real=(d=st.d,x=st)=>({...d,fabric:TRIM[d.fabric],trim:TRIM[d.trim],thread:TRIM[d.thread],sex:x.sex,skin:x.skin});
+const has3d=(()=>{try{return!!(window.KGK&&document.createElement('canvas').getContext('webgl2'))}catch{return false}})();
+const guess=()=>has3d?KGK.estimate(st.m.height,st.m.weight,st.sex,st.d.type):{};
+const all=()=>({...st.m,...guess(),...st.own});
+const isCm=k=>st.unit==='cm'||k==='height'||k==='weight',out=(k,v)=>isCm(k)?Math.round(v*10)/10:Math.round(v/2.54*4)/4,back=(k,v)=>isCm(k)?v:v*2.54,un=k=>k==='weight'?'kg':isCm(k)?'cm':'in';
+
+$('goods').innerHTML=STYLES.map((s,i)=>`<article><img src="${s.img}" alt="${s.name}: ${s.text}" loading="lazy"><h3>${s.name}</h3><p>${s.text}${s.price?'<br>'+s.price:''}</p><button class="btn" type="button" data-try="${i}" aria-label="Try ${s.name} in 3D">Try in 3D</button></article>`).join('')+`<article class="own"><h3>Have another style in mind?</h3><p>Send Kofi a photo of it.</p><a class="btn gold" data-wa="Hello Kofi Ghana Kloding, I have a style in mind. I will send you a photo.">Send a photo</a></article>`;
+document.querySelectorAll('[data-wa]').forEach(a=>{a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
+
+// ---- Choices ----
+const opts=(key,list,cur)=>list.map(([v,n])=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${v===cur}">${n}</button>`).join('');
+const sw=(key,list,cur)=>Object.entries(list).map(([n,c])=>`<button type="button" data-k="${key}" data-v="${n}" style="--c:${c}" aria-label="${n}" title="${n}" aria-pressed="${n===cur}"></button>`).join('');
+const group=(t,h,c='')=>`<fieldset><legend>${t}</legend><div class="opts ${c}">${h}</div></fieldset>`;
+function drawDesign(){
+ const d=st.d,emb=!['suit','shirt'].includes(d.type),pat=emb&&(d.layout!=='plain');
+ $('p-design').innerHTML=group('Outfit',opts('type',TYPES,d.type))+group('Cloth: '+d.fabric,sw('fabric',FABRIC,d.fabric),'sw')+(emb?group('Embroidery',opts('layout',LAY,d.layout)):'')+(pat?group('Pattern',opts('motif',MOT,d.motif))+group('Panel: '+d.trim,sw('trim',{...FABRIC,Bronze:THREAD.Bronze},d.trim),'sw')+group('Thread: '+d.thread,sw('thread',THREAD,d.thread),'sw'):'')+(d.type==='suit'?group('Tie: '+d.trim,sw('trim',FABRIC,d.trim),'sw'):'')+(['kaftan','shirt','dress'].includes(d.type)?group('Sleeves',opts('sleeve',SLV,d.sleeve)):'');
+ $('o-sex').innerHTML=opts('sex',[['men','Man'],['women','Woman']],st.sex);$('o-unit').innerHTML=opts('unit',[['in','Inches'],['cm','Centimetres']],st.unit);
+ $('o-head').innerHTML=opts('head',HEAD,d.head);$('o-skin').innerHTML=SKIN.map((c,i)=>`<button type="button" data-k="skin" data-v="${c}" style="--c:${c}" aria-label="Skin tone ${i+1}" aria-pressed="${c===st.skin}"></button>`).join('');
+}
+document.querySelector('.panel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.tagName!=='BUTTON')return;const{k,v}=b.dataset;
+ if(k==='sex'||k==='unit'||k==='skin')st[k]=v;else{st.d[k]=v;if(k!=='head')st.style='';
+  if(k==='type'){delete st.own.top;for(const x of['yoke','stripe','edge'])delete st.d[x];if(v==='dress')st.sex='women';if((v==='suit'||v==='dress')&&st.d.head==='cap')st.d.head='hair';if(v==='agbada'||v==='suit')st.d.sleeve='long';if(!['suit','shirt'].includes(v)&&st.d.motif==='none')Object.assign(st.d,{motif:'arches',layout:'neck',trim:'Black',thread:'Gold'})}
+  if(k==='fabric')delete st.d.yoke;if(k==='trim'){delete st.d.stripe;delete st.d.edge}}
+ drawDesign();sizes();push();document.querySelector(`[data-k="${k}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const s=STYLES[b.dataset.try];if(s.d.type!==st.d.type)delete st.own.top;st.d={...s.d};st.style=s.name;if(s.d.type==='dress')st.sex='women';else if(s.d.type!=='shirt')st.sex='men';drawDesign();sizes();push();$('fit').scrollIntoView()});
+
+// ---- Sizes ----
+$('sizes').innerHTML=SIZE.map(([k,n,t])=>`<div class="size" id="z-${k}"><label for="n-${k}">${n}<small id="s-${k}">${t}</small></label><input type="range" id="r-${k}" aria-label="${n} slider"><input type="number" id="n-${k}" inputmode="decimal" step="any"></div>`).join('');
+const LIM=has3d?KGK.LIMITS:{};
+function sizes(skip){const a=all();for(const[k,n,t]of SIZE){const L=LIM[k];if(!L)continue;const r=$('r-'+k),i=$('n-'+k);r.min=out(k,L[0]);r.max=out(k,L[1]);r.step=isCm(k)?(k==='height'||k==='weight'?1:.5):.25;r.value=out(k,a[k]);if(i!==skip)i.value=out(k,a[k]);
+ const set=k==='height'||k==='weight'||k in st.own,off=a[k]<L[0]-.2||a[k]>L[1]+.2,s=$('s-'+k);s.className=off?'bad':'';s.textContent=off?`Please check this. The model shows ${out(k,L[0])} to ${out(k,L[1])} ${un(k)}.`:`${t} · ${un(k)}${set?'':', estimated'}`;$('z-'+k).hidden=k==='trouser'&&st.d.type==='dress'}}
+$('sizes').addEventListener('input',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value);if(!(v>0))return;const c=back(k,v);if(k==='height'||k==='weight')st.m[k]=c;else st.own[k]=c;sizes(e.target);push()});
+$('reset').onclick=()=>{st.own={};st.m={height:175,weight:75};sizes();push()};
+
+// ---- 3D ----
+const push=()=>{keep();message();if(!view)return;view.set(all(),real())};
+function start(){if(view||!has3d)return;
+ view=new KGK.Viewer($('stage'),{spin:false,yaw:-.4,small:innerWidth<700,still:calm,onDraw:tags});push()}
+const tagEl=[];
+function tags(v){const L=v.tape?v.labels.map(([[n,k],p])=>[`${n} ${out(k,all()[k])} ${un(k)}`,v.where(p)]):v.apart>.6?v.pieces():[];
+ const used=[];L.sort((a,b)=>a[1][1]-b[1][1]).forEach(([t,[x,y]],i)=>{while(used.some(u=>Math.abs(u[0]-x)<104&&Math.abs(u[1]-y)<25))y+=5;used.push([x,y]);const e=tagEl[i]||(tagEl[i]=$('stage').appendChild(Object.assign(document.createElement('span'),{className:'tag'})));e.hidden=false;if(e.textContent!==t)e.textContent=t;const w=e.offsetWidth/2+4,W=$('stage').clientWidth;e.style.left=Math.min(W-w,Math.max(w,x-(v.tape?w:0)))+'px';e.style.top=y+'px'});
+ for(let i=L.length;i<tagEl.length;i++)tagEl[i].hidden=true}
+if(has3d){
+ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();start()}},{rootMargin:'500px'}).observe($('stage'));
+ const h=new KGK.Viewer($('hero3d'),{small:innerWidth<700,still:calm,spin:!calm,frame:205}),hero=[0,3,1,7,5];let n=0;
+ const next=()=>{const s=STYLES[hero[n++%hero.length]],w=s.d.type==='dress',x={sex:w?'women':'men',skin:SKIN[2]};h.set({height:176,weight:74,...KGK.estimate(176,74,x.sex,s.d.type)},real(s.d,x))};next();
+ if(!calm)setInterval(()=>{if(h.seen&&!document.hidden&&!h.drag)next()},7000);
+}else{const m='This browser cannot show 3D, but you can still fill in your sizes and order.';$('stage').innerHTML=`<p style="padding:24px">${m}</p>`;$('hero3d').innerHTML='<img src="images/agbada-charcoal.jpg" alt="" style="height:100%;margin:auto">'}
+const tog=(id,f)=>$(id).onclick=()=>{start();if(!view)return;const on=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',on);f(on)};
+const offBtn=(id,f)=>{$(id).setAttribute('aria-pressed',false);f(false)};
+tog('b-spin',on=>view.spin=on);
+tog('b-apart',on=>{view.takeApart(on);if(on){view.yaw=-.8;offBtn('b-tape',x=>view.showTape(x));offBtn('b-close',()=>view.focusTo=0)}});
+tog('b-tape',on=>{view.showTape(on);if(on){view.yaw=0;offBtn('b-spin',()=>view.spin=false);offBtn('b-apart',x=>view.takeApart(x));offBtn('b-close',()=>view.focusTo=0)}});
+tog('b-close',on=>{view.focusTo=on?1:0;if(on){view.yaw=0;offBtn('b-apart',x=>view.takeApart(x))}});
+$('b-save').onclick=()=>{start();if(!view)return;view.picture('#e9d0c6').toBlob(async b=>{const f=new File([b],'my-kgk-outfit.jpg',{type:'image/jpeg'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/jpeg',.92)};
+
+// ---- Tabs ----
+const tabs=['design','size','face','order'];
+const open=t=>{for(const x of tabs){$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t);$('t-'+x).tabIndex=x===t?0:-1}if(view&&(t==='face')!==($('b-close').getAttribute('aria-pressed')==='true'))$('b-close').click();const r=document.querySelector('.room');if(r.getBoundingClientRect().top<60)scrollTo({top:r.getBoundingClientRect().top+scrollY-64,behavior:'instant'})};
+tabs.forEach((t,i)=>{$('t-'+t).onclick=()=>open(t);$('t-'+t).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+4)%4];open(n);$('t-'+n).focus()}}});
+
+// ---- Face: everything happens on this device ----
+const cam=$('cam'),cx=cam.getContext('2d',{willReadFrequently:true}),OW=270,OH=354,OX=105,OY=108;let src=null,live=null,px=0,py=0,raf=0;
+function frame(){if(!src)return;const w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(w){const s=Math.max(480/w,600/h)*$('zoom').value;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#2a0b14';cx.fillRect(0,0,480,600);cx.save();cx.translate(240+px,285+py);cx.scale(live?-s:s,s);cx.drawImage(src,-w/2,-h/2);cx.restore()}}
+function look(){frame();cx.save();cx.fillStyle='#2a0b1499';cx.beginPath();cx.rect(0,0,480,600);cx.moveTo(240+OW/2,OY+OH/2);cx.ellipse(240,OY+OH/2,OW/2,OH/2,0,0,7,true);cx.fill();cx.strokeStyle='#ebc06a';cx.lineWidth=4;cx.beginPath();cx.ellipse(240,OY+OH/2,OW/2,OH/2,0,0,7);cx.stroke();cx.restore();raf=src?requestAnimationFrame(look):0}
+const show=()=>{px=py=0;$('zoom').value=1;$('use').textContent=live?'Take picture':'Use this face';$('dlg').showModal();cancelAnimationFrame(raf);look()};
+const stop=()=>{live?.getTracks().forEach(t=>t.stop());live=src=null;cancelAnimationFrame(raf)};
+$('scan').onclick=async()=>{$('facemsg').textContent='';try{live=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}}});const v=document.createElement('video');v.playsInline=v.muted=true;v.srcObject=live;await v.play();src=v;show()}catch{stop();$('facemsg').textContent='The camera could not be opened. Allow it in your browser, or choose a photo.'}};
+$('up').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.src=URL.createObjectURL(f);try{await i.decode();src=i;show()}catch{$('facemsg').textContent='That picture could not be opened. Try a JPG or PNG.'}};
+let pd=null;cam.onpointerdown=e=>{pd=[e.clientX,e.clientY];cam.setPointerCapture(e.pointerId)};cam.onpointermove=e=>{if(!pd)return;const s=480/cam.clientWidth;px+=(e.clientX-pd[0])*s;py+=(e.clientY-pd[1])*s;pd=[e.clientX,e.clientY]};cam.onpointerup=cam.onpointercancel=()=>pd=null;
+$('dlg').addEventListener('close',stop);$('cancel').onclick=()=>$('dlg').close();
+$('use').onclick=()=>{cancelAnimationFrame(raf);frame();photo=document.createElement('canvas');photo.width=OW*2;photo.height=OH*2;photo.getContext('2d').drawImage(cam,OX,OY,OW,OH,0,0,OW*2,OH*2);
+ // skin tone from both cheeks, so the hands and neck match
+ const c=[0,0,0];let n=0;for(const x of[.27,.73]){const p=cx.getImageData(OX+OW*x-9,OY+OH*.6,18,18).data;for(let i=0;i<p.length;i+=4,n++)for(let j=0;j<3;j++)c[j]+=p[i+j]}
+ st.skin='#'+c.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');$('dlg').close();start();view?.setPhoto(photo);$('noface').hidden=false;$('facemsg').textContent='Your face is on the model.';drawDesign();push()};
+$('noface').onclick=()=>{photo=null;view?.setPhoto(null);st.skin=SKIN[2];$('noface').hidden=true;$('facemsg').textContent='';drawDesign();push()};
+
+// ---- WhatsApp order ----
+function text(){const d=st.d,a=all(),n=$('name').value.trim(),w=$('when').value,o=$('note').value.trim(),nm=(l,v)=>l.find(x=>x[0]===v)?.[1],emb=!['suit','shirt'].includes(d.type)&&d.layout!=='plain';
+ const L=['Hello Kofi Ghana Kloding,'+(n?` my name is ${n}.`:''),`I'd like to order: ${st.style||nm(TYPES,d.type)}`,'',`Cloth: ${d.fabric}${d.yoke?' with cream top':''}`];
+ if(emb)L.push(`Embroidery: ${nm(LAY,d.layout)}, ${nm(MOT,d.motif)}, ${d.thread} thread on ${d.trim}${d.stripe?', blue stripe':''}`);if(d.type==='suit')L.push('Tie shown: '+d.trim);L.push(`Sleeves: ${nm(SLV,d.sleeve)}`);
+ L.push('',`For a ${st.sex==='men'?'man':'woman'}, ${out('height',a.height)} cm, ${out('weight',a.weight)} kg`);
+ const f=SIZE.slice(2).filter(([k])=>a[k]&&!(k==='trouser'&&d.type==='dress')),own=f.filter(([k])=>k in st.own),est=f.filter(([k])=>!(k in st.own)),row=([k,l])=>`${l}: ${out(k,a[k])} ${un(k)}`;
+ if(own.length)L.push('','My measurements',...own.map(row));if(est.length)L.push('','Estimated only, please measure me',...est.map(row));
+ if(w||o)L.push('');if(w){const[y,m,q]=w.split('-').map(Number);L.push('Needed by: '+new Date(y,m-1,q).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))}if(o)L.push('Note: '+o);
+ L.push('','Please tell me the price.');return L.join('\n')}
+function message(){$('prev').textContent=text()}
+$('p-order').addEventListener('input',message);$('p-order').addEventListener('submit',e=>{e.preventDefault();window.open(wa(text()),'_blank','noopener')});
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text())}catch{ok=false;const r=document.createRange();r.selectNodeContents($('prev'));const s=getSelection();s.removeAllRanges();s.addRange(r)}$('copy').textContent=ok?'Copied':'Selected, now copy it';setTimeout(()=>$('copy').textContent='Copy message',2500)};
+drawDesign();sizes();message();
+window.kgk={get view(){return view},st}; // handy for testing
+}
