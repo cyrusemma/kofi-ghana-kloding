@@ -17,7 +17,8 @@ const STYLES=[
 THREAD.Wine=FABRIC.Wine;const TRIM={...FABRIC,...THREAD};
 const TYPES=[['agbada','Agbada'],['kaftan','Kaftan'],['suit','Suit'],['shirt','Shirt'],['dress','Dress']],LAY=[['neck','Neck and chest'],['panel','Chest panel'],['stripe','Side stripe'],['plain','Plain']],MOT=[['arches','Arches'],['circles','Circles'],['diamonds','Diamonds'],['floral','Floral'],['dots','Dots']],SLV=[['long','Long'],['short','Short']],HEAD=[['cap','Cap'],['hair','Hair'],['none','No hair']];
 const WHO=[['men','Man'],['women','Woman'],['boy','Boy'],['girl','Girl']],BODY={men:[175,75],women:[165,65],boy:[125,25],girl:[125,25]},isKid=()=>st.sex==='boy'||st.sex==='girl';
-const who=v=>{if(v===st.sex)return;st.sex=v;st.own={};st.m={height:BODY[v][0],weight:BODY[v][1]};if(isKid()&&photo)dropFace()};
+// Each model keeps its own sizes, so switching back never loses what was typed
+const who=v=>{if(v===st.sex)return;st.saved={...st.saved,[st.sex]:{m:st.m,own:st.own}};const o=st.saved[v];st.sex=v;st.own=o?{...o.own}:{};st.m=o?{...o.m}:{height:BODY[v][0],weight:BODY[v][1]};if(isKid()&&photo)dropFace()};
 const SKIN=['#3f261b','#573524','#6f4732','#8a5a3e','#a87450','#c99a76','#e6c3a4'];
 const SIZE=[['height','Height','Without shoes'],['weight','Weight','In kilograms'],['neck','Neck','Around the base, one finger under the tape'],['shoulder','Shoulder','Across the back, edge to edge'],['chest','Chest','Around the fullest part, arms down'],['waist','Waist','Where trousers sit'],['hip','Hip','Around the widest part'],['sleeve','Sleeve','Shoulder edge to wrist'],['top','Top length','Shoulder to where the hem should fall'],['trouser','Trouser length','Waist to ankle, on the outside']];
 const $=i=>document.getElementById(i),wa=t=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -48,7 +49,7 @@ document.querySelector('.panel').addEventListener('click',e=>{const b=e.target.c
   if(k==='type'){delete st.own.top;for(const x of['yoke','stripe','edge'])delete st.d[x];if(v==='dress')who(isKid()?'girl':'women');if((v==='suit'||v==='dress')&&st.d.head==='cap')st.d.head='hair';if(v==='agbada'||v==='suit')st.d.sleeve='long';if(!['suit','shirt'].includes(v)&&st.d.motif==='none')Object.assign(st.d,{motif:'arches',layout:'neck',trim:'Black',thread:'Gold'})}
   if(k==='fabric')delete st.d.yoke;if(k==='trim'){delete st.d.stripe;delete st.d.edge}}
  drawDesign();sizes();push();document.querySelector(`[data-k="${k}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const s=STYLES[b.dataset.try];if(s.d.type!==st.d.type)delete st.own.top;st.d={...s.d};st.style=s.name;if(s.d.type==='dress')who(isKid()?'girl':'women');else if(s.d.type!=='shirt')who(isKid()?'boy':'men');drawDesign();sizes();open('design');push();toRoom()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const s=STYLES[b.dataset.try];if(s.d.type!==st.d.type)delete st.own.top;st.d={...s.d};st.style=s.name;if(s.d.type==='dress')who(isKid()?'girl':'women');drawDesign();sizes();open('design');push();toRoom()});
 
 // ---- Sizes ----
 $('sizes').innerHTML=SIZE.map(([k,n,t])=>`<div class="size" id="z-${k}"><label for="n-${k}">${n}<small id="s-${k}">${t}</small></label><input type="range" id="r-${k}" aria-label="${n} slider"><input type="number" id="n-${k}" inputmode="decimal" step="any"></div>`).join('');
@@ -131,6 +132,7 @@ function text(){const d=st.d,a=all(),n=$('name').value.trim(),w=$('when').value,
 function message(){$('prev').textContent=text()}
 $('p-order').addEventListener('input',message);$('p-order').addEventListener('submit',e=>{e.preventDefault();window.open(wa(text()),'_blank','noopener')});
 $('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text())}catch{ok=false;const r=document.createRange();r.selectNodeContents($('prev'));const s=getSelection();s.removeAllRanges();s.addRange(r)}$('copy').textContent=ok?'Copied':'Selected, now copy it';setTimeout(()=>$('copy').textContent='Copy message',2500)};
+{const n=new Date();$('when').min=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(v=>String(v).padStart(2,'0')).join('-')}
 drawDesign();sizes();message();
 window.kgk={get view(){return view},st}; // handy for testing
 }

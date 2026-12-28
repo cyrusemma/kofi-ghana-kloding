@@ -13,15 +13,17 @@ Website and 3D fitting room for Kofi Ghana Kloding, a clothing maker in Accra.
 ## Files
 | File | What it is |
 | --- | --- |
-| `index.html` | The words and sections of the page |
-| `style.css` | The look. Brand colours are at the top |
-| `app.js` | Buttons, sizes, face and WhatsApp order. **Prices, styles and the phone number are at the top** |
+| `docs/index.html` | The words and sections of the page |
+| `docs/style.css` | The look. Brand colours are at the top |
+| `docs/app.js` | Buttons, sizes, face and WhatsApp order. **Prices, styles and the phone number are at the top** |
 | `src/studio.js` | The 3D garments |
-| `studio.js` | Built from `src/studio.js`. Do not edit by hand |
-| `images/` | Photos |
+| `docs/studio.js` | Built from `src/studio.js`. Do not edit by hand |
+| `docs/images/` | Photos |
+
+GitHub Pages publishes the `docs` folder of `main` at https://cyrusemma.github.io/kofi-ghana-kloding/
 
 ## Change something
-Prices, styles and colours: edit the top of `app.js`, save, push. No build needed.
+Prices, styles and colours: edit the top of `docs/app.js`, save, push. No build needed.
 3D garments: edit `src/studio.js`, then run `npm install` once and `npm run build`.
 
 ## Credits
