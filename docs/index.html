@@ -5,71 +5,113 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kofi Ghana Kloding</title>
 <meta name="description" content="Agbada, kaftan, suits, shirts and dresses from Kofi Ghana Kloding in Accra. Design your outfit in 3D, fit it to your measurements and order on WhatsApp.">
-<meta name="claude:search" content="Shop website for Kofi Ghana Kloding, a clothing maker in Accra, with a 3D fitting room. Choose a style, colours and embroidery, enter height, weight and measurements, add your face, take the outfit apart, and order through WhatsApp. Wine red, gold and blush.">
+<meta name="claude:search" content="Shop website for Kofi Ghana Kloding, a clothing maker in Accra. Browse styles by category, save favourites, design an outfit in a 3D fitting room with your own measurements and face, add outfits to a bag and order through WhatsApp. Also a size guide and fitting appointments. Deep wine, white and embroidery gold.">
 <meta property="og:title" content="Kofi Ghana Kloding">
 <meta property="og:description" content="Design your agbada, kaftan, suit or dress in 3D, fit it to your size and order on WhatsApp.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://cyrusemma.github.io/kofi-ghana-kloding/">
-<meta property="og:image" content="https://cyrusemma.github.io/kofi-ghana-kloding/images/agbada-charcoal.jpg">
-<meta name="theme-color" content="#4b0a1d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%237b1230'/%3E%3Cpath d='M42 23a14 14 0 1 0 3 11H32' fill='none' stroke='%23ebc06a' stroke-width='7'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://cyrusemma.github.io/kofi-ghana-kloding/images/share.jpg">
+<meta name="theme-color" content="#2f0713">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23560d22'/%3E%3Cpath d='M42 23a14 14 0 1 0 3 11H32' fill='none' stroke='%23e0ba72' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preload" href="jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
- <a class="mark" href="#top" aria-label="Kofi Ghana Kloding, home"><svg viewBox="0 0 262 112" fill="none" stroke="#fff" stroke-width="15" aria-hidden="true"><path d="M8 6v100M254 6v100M84 8 34 56l50 48M178 8l50 48-50 48"/><path stroke="#ebc06a" d="M158 34A33 33 0 1 0 164 58H134"/></svg></a>
- <nav aria-label="Main"><a href="#styles">Styles</a><a href="#fit">Fitting room</a><a href="#contact">Contact</a></nav>
- <a class="btn gold" data-wa="Hello Kofi Ghana Kloding, I saw your website and I'd like to ask about an outfit." href="#contact">WhatsApp</a>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+ <button class="ic" type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+ <a class="mark" href="#top" aria-label="Kofi Ghana Kloding, home"><svg viewBox="0 0 262 112" fill="none" stroke="#fff" stroke-width="13" aria-hidden="true"><path d="M8 6v100M254 6v100M84 8 34 56l50 48M178 8l50 48-50 48"/><path stroke="#e0ba72" d="M158 34A33 33 0 1 0 164 58H134"/></svg></a>
+ <nav id="nav" aria-label="Main"><a href="#shop">Shop</a><a href="#fit">Fitting room</a><a href="#visit">Book a fitting</a><a href="#help">Help</a><a href="#contact">Contact</a></nav>
+ <button class="ic" type="button" id="b-saved" aria-label="Saved styles"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z"/></svg><span class="n" id="n-saved" hidden></span></button>
+ <button class="ic" type="button" id="b-bag" aria-label="Your bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="n" id="n-bag" hidden></span></button>
 </header>
-<main id="top">
-<section class="hero dark">
- <div class="say"><h1>See your outfit on you before it is sewn</h1>
-  <p>Kofi Ghana Kloding makes agbada, kaftan, suits, shirts and ladies' wear in Accra. Choose a design, enter your size, and turn it around in 3D.</p>
-  <div class="row"><a class="btn gold" href="#fit">Open the fitting room</a><a class="btn line" href="#styles">See the styles</a></div></div>
+<main id="main">
+<section class="hero">
  <div id="hero3d" role="img" aria-label="A turning 3D model wearing Kofi Ghana Kloding designs"></div>
+ <div class="say"><h1>Agbada, kaftan and suits, fitted to you in Accra</h1>
+  <p>Design the outfit, enter your size and see it from every side before it is sewn.</p>
+  <div class="row"><a class="btn gold" href="#fit">Design your outfit</a><a class="btn line" href="#shop">Shop the styles</a></div></div>
 </section>
-<svg class="trim" aria-hidden="true"><defs><pattern id="emb" width="64" height="46" patternUnits="userSpaceOnUse"><path d="M0 34V18L16 8l16 10v16l16 6 16-6V18" fill="none" stroke="#ebc06a" stroke-width="3"/><path d="M8 34V22l8-5 8 5v12" fill="none" stroke="#ebc06a" stroke-width="2.5" stroke-dasharray="3 4"/></pattern></defs><rect width="100%" height="46" fill="url(#emb)"/></svg>
 
-<section class="band" id="styles"><div class="in">
- <div class="top"><h2>Styles to start from</h2><p>Try any of them in the fitting room, then change the colours and embroidery. Kofi confirms the price on WhatsApp.</p></div>
+<section class="cats" aria-label="Shop by outfit" id="cats"></section>
+
+<section class="band" id="shop"><div class="in">
+ <div class="head"><h2>The styles</h2><div class="filters" id="filters" role="group" aria-label="Filter styles"></div></div>
  <div class="goods" id="goods"></div>
+ <p class="empty" id="none" hidden>Nothing saved yet. Tap the heart on any style to keep it here.</p>
 </div></section>
 
-<section class="band" id="fit"><div class="in">
- <div class="top"><h2>Your fitting room</h2><p>The outfit reshapes as you enter your size. Drag it to turn it around.</p></div>
+<section class="closeup">
+ <img src="images/detail-embroidery.jpg" alt="Close 3D view of gold embroidery on charcoal cloth" loading="lazy">
+ <div><h2>Look closely at the cloth</h2><p>In the fitting room, tap Cloth to come right up to the weave and the stitching. Switch between cotton, linen, brocade and suit wool to compare them.</p><button class="btn line" type="button" id="seecloth">See the cloth</button></div>
+</section>
+
+<section class="band pale" id="fit"><div class="in">
+ <div class="head"><h2>Your fitting room</h2><p>The outfit reshapes as you enter your size. Drag it to turn it around.</p></div>
  <div class="room">
   <div class="view"><div id="stage" role="img" aria-label="3D preview of your outfit"></div>
-   <div class="tools"><button type="button" id="b-spin" aria-pressed="false">Spin</button><button type="button" id="b-apart" aria-pressed="false">Take apart</button><button type="button" id="b-tape" aria-pressed="false">Sizes</button><button type="button" id="b-close" aria-pressed="false">Face</button><button type="button" id="b-save" aria-label="Save picture">Save</button></div></div>
+   <div class="tools"><button type="button" id="b-spin" aria-pressed="false">Spin</button><button type="button" id="b-near" aria-pressed="false">Cloth</button><button type="button" id="b-close" aria-pressed="false">Face</button><button type="button" id="b-tape" aria-pressed="false">Sizes</button><button type="button" id="b-apart" aria-pressed="false">Take apart</button><button type="button" id="b-save">Picture</button></div></div>
   <div class="panel">
-   <div class="tabs" role="tablist"><button role="tab" id="t-design" aria-controls="p-design" aria-selected="true">Design</button><button role="tab" id="t-size" aria-controls="p-size" aria-selected="false">Size</button><button role="tab" id="t-face" aria-controls="p-face" aria-selected="false">Face</button><button role="tab" id="t-order" aria-controls="p-order" aria-selected="false">Order</button></div>
+   <div class="tabs" role="tablist"><button role="tab" id="t-design" aria-controls="p-design" aria-selected="true">Design</button><button role="tab" id="t-size" aria-controls="p-size" aria-selected="false">Size</button><button role="tab" id="t-face" aria-controls="p-face" aria-selected="false">Face</button></div>
    <div class="pane" id="p-design" role="tabpanel" aria-labelledby="t-design"></div>
    <div class="pane" id="p-size" role="tabpanel" aria-labelledby="t-size" hidden>
-    <p class="hint">Start with height and weight. The rest is estimated from them until you type your own.</p>
-    <fieldset><legend>Body</legend><div class="opts" id="o-sex"></div></fieldset>
-    <fieldset><legend>Units for the tape</legend><div class="opts" id="o-unit"></div></fieldset>
+    <fieldset><legend>Model</legend><div class="opts" id="o-sex"></div></fieldset>
+    <fieldset id="stdbox"><legend>Usual size, if you know it</legend><div class="opts" id="o-std"></div></fieldset>
+    <fieldset><legend>Tape units</legend><div class="opts" id="o-unit"></div></fieldset>
+    <p class="hint">Enter height and weight first. Anything you don't type is estimated, and marked that way for Kofi. <button class="link" type="button" data-guide>Size guide</button></p>
     <div id="sizes"></div><button class="btn line" type="button" id="reset">Clear my sizes</button></div>
    <div class="pane" id="p-face" role="tabpanel" aria-labelledby="t-face" hidden>
     <div class="pane" id="facebox"><p>Put your own face on the model. We ask for the front, then each side. The pictures stay on your phone or computer. They are never uploaded or sent to Kofi.</p>
     <div class="row"><button class="btn" type="button" id="scan">Scan my face</button><button class="btn line" type="button" id="up">Use photos</button><button class="btn line" type="button" id="noface" hidden>Remove my face</button></div></div><p id="kidmsg" hidden>Face scanning is for adults only. For a child, choose a skin tone and hair.</p>
-    <input type="file" id="file" accept="image/*" hidden>
-    <p class="hint" id="facemsg" role="status"></p>
+    <input type="file" id="file" accept="image/*" hidden><p class="hint" id="facemsg" role="status"></p>
     <fieldset><legend>Skin tone</legend><div class="opts sw" id="o-skin"></div></fieldset>
     <fieldset><legend>Head</legend><div class="opts" id="o-head"></div></fieldset></div>
-   <form class="pane" id="p-order" role="tabpanel" aria-labelledby="t-order" hidden>
-    <label>Your name<input id="name" autocomplete="name"></label><label>When do you need it?<input type="date" id="when"></label><label>Anything else<textarea id="note"></textarea></label>
-    <div><p class="hint">Your message</p><div class="prev" id="prev"></div></div>
-    <div class="row"><button class="btn" type="submit">Open in WhatsApp</button><button class="btn line" type="button" id="copy">Copy message</button></div>
-    <p class="hint">Want Kofi to see it too? Save the picture and attach it in the chat.</p></form>
+   <div class="add"><div><b id="addname"></b><span id="addprice"></span></div><button class="btn" type="button" id="addfit">Add to bag</button></div>
   </div></div>
 </div></section>
 
-<section class="band dark" id="contact"><div class="in shop">
+<section class="band"><div class="in"><h2>How ordering works</h2>
+ <ol class="how"><li><h3>Design it</h3><p>Start from one of Kofi's styles, then choose the cloth, colours and embroidery.</p></li><li><h3>Give your size</h3><p>Type your measurements, or book a fitting and let Kofi take them.</p></li><li><h3>Send it on WhatsApp</h3><p>Your bag becomes one message. Kofi replies with the price and when it can be ready.</p></li></ol>
+</div></section>
+
+<section class="visit" id="visit"><div class="in">
+ <div><h2>Book a fitting</h2><p>Come to the shop in Accra to be measured, or to plan outfits for a wedding, family or group. Kofi confirms the time on WhatsApp.</p></div>
+ <form id="book"><label>Your name<input id="k-name" autocomplete="name" required></label>
+  <label>What is it for?<select id="k-why"><option>Measuring and fitting</option><option>Wedding, family or group order</option><option>Choosing a style or cloth</option></select></label>
+  <label>Day<input type="date" id="k-day" required></label><label>Time of day<select id="k-time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+  <button class="btn gold" type="submit">Ask for this time</button></form>
+</div></section>
+
+<section class="band" id="help"><div class="in faq"><h2>Good to know</h2><div>
+ <details><summary>How much does an outfit cost?</summary><p>It depends on the cloth, the embroidery and your size. Send your bag on WhatsApp and Kofi will give you the price before anything is sewn.</p></details>
+ <details><summary>What if I don't have a tape measure?</summary><p>Enter your height and weight, or pick your usual size. The rest is estimated and marked as an estimate, so Kofi knows to measure you.</p></details>
+ <details><summary>Will it look exactly like the 3D model?</summary><p>The model shows the shape, colours and pattern. Real cloth and hand-finished embroidery will differ a little. Ask Kofi for photos of the cloth he has in the shop.</p></details>
+ <details><summary>How do I pay, and can it be delivered?</summary><p>Agree payment, delivery and the finish date with Kofi on WhatsApp before he starts. This website does not take payments.</p></details>
+ <details><summary>What happens to my face pictures and measurements?</summary><p>Face pictures stay in this browser until you close the page. Sizes and your bag are kept on this device only. Kofi sees them when you send your order.</p></details>
+ <details><summary>How do I measure myself?</summary><p>Keep the tape flat and snug, not tight. <button class="link" type="button" data-guide>Open the size guide</button></p></details>
+</div></div></section>
+
+<section class="contact" id="contact"><div class="in">
  <img src="images/shop-sign.jpg" alt="The lit Kofi Ghana Kloding shop sign at night" loading="lazy">
  <div><h2>Look for the KGK sign in Accra</h2><div class="tel"><a href="tel:+233248928277">024 892 8277</a><a href="tel:+233541043846">054 104 3846</a></div>
-  <div class="row"><a class="btn gold" data-wa="Hello Kofi Ghana Kloding, please where is your shop and when are you open?" href="#contact">Ask for directions</a><a class="btn line" href="https://www.instagram.com/kofighclothing" target="_blank" rel="noopener">Instagram</a></div></div>
+  <div class="row"><a class="btn gold" data-wa="Hello Kofi Ghana Kloding, I saw your website and I'd like to ask about an outfit." href="#contact">WhatsApp</a><a class="btn line" data-wa="Hello Kofi Ghana Kloding, please where is your shop and when are you open?" href="#contact">Ask for directions</a><a class="btn line" href="https://www.instagram.com/kofighclothing" target="_blank" rel="noopener">Instagram</a></div></div>
 </div></section>
 </main>
-<footer><div class="in"><span>Kofi Ghana Kloding, Accra, Ghana</span><a href="#top">Back to top</a></div></footer>
-<dialog id="dlg" aria-labelledby="dt"><div><ol class="steps" id="steps"><li>Front</li><li>One side</li><li>Other side</li></ol><h3 id="dt"></h3><p id="dtip"></p><canvas id="cam" width="480" height="600"></canvas><p class="bad" id="dwarn" role="status"></p><label id="zl">Zoom, and drag the picture to line it up<input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1"></label><div class="row"><button class="btn" type="button" id="use"></button><button class="btn line" type="button" id="again">Take again</button><button class="btn line" type="button" id="pick">Choose a photo</button><button class="btn line" type="button" id="skip">Skip the sides</button><button class="btn line" type="button" id="cancel">Cancel</button></div></div></dialog>
+<footer><div class="in"><div><b>Kofi Ghana Kloding</b><p>Agbada, kaftan, suits, official shirts, trousers, gents' and ladies' wear.</p></div>
+ <nav aria-label="Shop"><b>Shop</b><a href="#shop" data-f="agbada">Agbada</a><a href="#shop" data-f="kaftan">Kaftan</a><a href="#shop" data-f="suit">Suits</a><a href="#shop" data-f="shirt">Shirts</a><a href="#shop" data-f="dress">Dresses</a></nav>
+ <nav aria-label="Help"><b>Help</b><a href="#fit">Fitting room</a><button class="link" type="button" data-guide>Size guide</button><a href="#visit">Book a fitting</a><a href="#help">Questions</a></nav></div></footer>
+
+<dialog id="item" class="item" aria-labelledby="i-name"><button class="ic x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div id="i-body"></div></dialog>
+
+<dialog id="bag" class="drawer" aria-labelledby="bagt"><div class="dh"><h2 id="bagt">Your bag</h2><button class="ic x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+ <div id="lines"></div>
+ <form id="order"><label>Your name<input id="name" autocomplete="name"></label><label>Needed by<input type="date" id="when"></label><label>Your area, or anything else<textarea id="note"></textarea></label>
+  <details><summary>Read the message first</summary><div class="prev" id="prev"></div></details>
+  <button class="btn" type="submit">Send order on WhatsApp</button><button class="btn line" type="button" id="copy">Copy message</button></form></dialog>
+
+<dialog id="guide" class="item" aria-labelledby="gt"><button class="ic x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="g"><h2 id="gt">Size guide</h2><p>Body sizes in inches. This is a general guide. Kofi sews to your own measurements.</p><div class="opts" id="g-who"></div><div class="scroll"><table id="g-table"></table></div><h3>How to measure</h3><dl id="g-how"></dl></div></dialog>
+
+<dialog id="dlg" class="face" aria-labelledby="dt"><div><ol class="steps" id="steps"><li>Front</li><li>One side</li><li>Other side</li></ol><h3 id="dt"></h3><p id="dtip"></p><canvas id="cam" width="480" height="600"></canvas><p class="bad" id="dwarn" role="status"></p><label id="zl">Zoom, and drag the picture to line it up<input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1"></label><div class="row"><button class="btn" type="button" id="use"></button><button class="btn line" type="button" id="again">Take again</button><button class="btn line" type="button" id="pick">Choose a photo</button><button class="btn line" type="button" id="skip">Skip the sides</button><button class="btn line" type="button" id="cancel">Cancel</button></div></div></dialog>
+<div id="toast" role="status" popover="manual"></div>
 <script src="studio.js" defer></script><script src="app.js" defer></script>
 </body>
 </html>
