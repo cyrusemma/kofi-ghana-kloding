@@ -8,7 +8,8 @@ const pow=(c,e)=>Math.sign(c)*Math.abs(c)**e;
 
 // A guess at every measurement from height and weight. Kofi confirms the real ones.
 export function estimate(h,w,sex,type){
-  const b=clamp(w/(h/100)**2,15,45), s=h/172, f=sex==='women';
+  const child=sex==='boy'||sex==='girl', b=clamp(w/(h/100)**2,child?12:15,45), s=h/172, f=sex==='women';
+  if(child){const r={neck:(27+.65*b)*s,shoulder:h*.258+(b-16)*.12,chest:(54+1.9*b)*s,waist:(38+2.2*b)*s,hip:(58+1.9*b)*s,sleeve:h*.335,top:h*({agbada:.58,kaftan:.48,suit:.42,shirt:.42,dress:.6}[type]),trouser:h*.57};for(const k in r)r[k]=Math.round(r[k]*2)/2;return r}
   const r={neck:(f?18+.65*b:22+.7*b)*s,shoulder:h*(f?.236:.262)+(b-22)*.15,chest:(f?48+1.9*b:52+1.9*b)*s,
     waist:(f?17+2.4*b:24+2.5*b)*s,hip:(f?56+1.9*b:55+1.8*b)*s,sleeve:h*.345,
     top:h*({agbada:.62,kaftan:.5,suit:.43,shirt:.43,dress:.62}[type]),trouser:h*.59};
@@ -16,6 +17,8 @@ export function estimate(h,w,sex,type){
   return r;
 }
 export const LIMITS={height:[130,215],weight:[35,180],neck:[28,60],shoulder:[30,65],chest:[65,160],waist:[50,165],hip:[65,165],sleeve:[40,80],top:[50,150],trouser:[60,130]};
+export const CHILD={height:[85,165],weight:[10,80],neck:[20,40],shoulder:[20,45],chest:[45,100],waist:[42,95],hip:[45,105],sleeve:[25,62],top:[28,110],trouser:[38,100]};
+export const limits=sex=>sex==='boy'||sex==='girl'?CHILD:LIMITS;
 
 // Half-widths of an oval with a given distance around it
 const axes=(c,r)=>{const a=c/(PI*(3*(1+r)-Math.sqrt((3+r)*(1+3*r))));return[a,a*r]};
@@ -86,7 +89,7 @@ export class Viewer{
     const cloth=(p={})=>{const m=new T.MeshPhysicalMaterial({roughness:.82,side:T.DoubleSide,bumpMap:this.weave,bumpScale:.35,sheen:.35,sheenRoughness:.6,...p});
       m.onBeforeCompile=q=>{q.uniforms.uT=this.time;q.uniforms.uS=this.sway;q.vertexShader='uniform float uT,uS;attribute float loose;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ww=loose*uS;transformed.x+=ww*1.5*sin(uT*1.3+position.y*.045);transformed.z+=ww*1.8*sin(uT*1.7+position.x*.07+position.y*.03);')};return m};
     const tex=()=>{const c=document.createElement('canvas');c.width=c.height=o.small?1024:2048;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
-    this.tx={top:tex(),robe:tex(),face:tex()};
+    this.tx={top:tex(),robe:tex(),face:tex()};this.tx.face.image.width=1024;this.tx.face.image.height=768;
     this.m={top:cloth({map:this.tx.top}),robe:cloth({map:this.tx.robe}),cloth:cloth(),robeBack:cloth(),trouser:cloth(),collar:cloth(),cap:cloth(),
       skin:new T.MeshStandardMaterial({roughness:.62}),face:new T.MeshStandardMaterial({roughness:.66,map:this.tx.face}),hair:new T.MeshStandardMaterial({color:'#17110f',roughness:.95}),shoe:new T.MeshStandardMaterial({color:'#1b1110',roughness:.32}),form:new T.MeshStandardMaterial({color:'#d8c3b4',roughness:.9}),tape:new T.MeshBasicMaterial({color:'#c2183f',side:T.DoubleSide})};
     this.controls();
@@ -103,7 +106,7 @@ export class Viewer{
   size(){const w=this.box.clientWidth,h=this.box.clientHeight;if(!w||!h)return;this.r.setSize(w,h);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();if(this.cur)this.draw()}
   // Change the measurements (m) and the design (d)
   set(m,d){
-    this.to={...m};for(const k in LIMITS)this.to[k]=clamp(+m[k]||LIMITS[k][0],...LIMITS[k]);
+    const LM=limits(d.sex);this.to={...m};for(const k in LM)this.to[k]=clamp(+m[k]||LM[k][0],...LM[k]);
     const first=!this.cur||!this.d||this.d.type!==d.type||this.d.sex!==d.sex;this.d={...d};if(first)this.cur={...this.to};
     const key=JSON.stringify(this.d);if(first||key!==this.key)this.paintNow=true;this.key=key;this.dirty=true;this.loop();
   }
@@ -124,9 +127,12 @@ export class Viewer{
   }
   blob(key,mat,x,y,z,a,b,c,rz=0,flat){const co=Math.cos(rz),si=Math.sin(rz);return this.mesh(key,mat,20,14,(u,v)=>{const t=u*2*PI,p=v*PI,X=a*Math.sin(p)*Math.cos(t),Y=b*Math.cos(p),Z=c*Math.sin(p)*Math.sin(t);return[x+X*co-Y*si,Math.max(flat??-1e9,y+X*si+Y*co),z+Z]},{closed:true})}
   build(){
-    const m=this.cur,d=this.d,H=m.height,ty=d.type,women=d.sex==='women',ag=ty==='agbada';
+    // A child is built at adult height with a child's proportions, then shrunk,
+    // so hands, feet, collars and seams all come out at the right scale.
+    const d=this.d,child=d.sex==='boy'||d.sex==='girl',sc=child?172/this.cur.height:1,m={};for(const k in this.cur)m[k]=this.cur[k]*sc;this.g.scale.setScalar(1/sc);this.floor.scale.setScalar(1/sc);
+    const H=m.height,ty=d.type,women=d.sex==='women',fem=women||d.sex==='girl',ag=ty==='agbada',hf=child?clamp(.134+(168-this.cur.height)*.00062,.138,.182):women?.131:.134,hh=H*hf;
     for(const k in this.parts)this.parts[k].used=false;
-    const yN=H*.838,yS=H*.818,yC=H*.725,yW=H*.62,yH=H*.52,sh=m.shoulder/2,nk=m.neck/(2*PI),k=clamp(m.chest/98,.75,1.35);
+    const yN=H*(.972-hf),yS=yN-H*.02,yC=yS-H*(child?.085:.093),yW=H*(child?.6:.62),yH=H*(child?.505:.52),sh=m.shoulder/2,nk=m.neck/(2*PI),k=clamp(m.chest/98,.75,1.35);
     const e={agbada:[7,9,6],kaftan:[8,11,7],suit:[9,9,7],shirt:[9,11,11],dress:[4,4,6]}[ty];
     const loose=ty==='kaftan'||ag;
     const c0=m.chest+e[0],w0=loose?Math.max(m.waist+e[1],c0*.92):ty==='shirt'?Math.max(m.waist+e[1],c0*.86):m.waist+e[1],h0=Math.max(m.hip+e[2],loose?w0:0);
@@ -143,6 +149,7 @@ export class Viewer{
     for(const[n,a,z]of[['front',0,1],['back',PI,-1]])this.mesh(n,z>0?this.m.top:this.m.cloth,56,72,(u,v)=>at(a+u*PI,mix(top,hem,v)),{uv:planar(this.gt),loose:lt,off:[0,0,z*(ag?34:42)],label:nm+' '+n});
     // arms and sleeves
     const ang=ag?.42:.2,arm=m.sleeve,ar=m.chest*.32/(2*PI),lenS=d.sleeve==='short'?.44:.985;
+    const hs=women?.88:1;
     for(const s of[1,-1]){
       const B=[sh-1.6,yS-9],D=[Math.sin(ang),-Math.cos(ang)],P=(t,z)=>new T.Vector3(s*(B[0]+D[0]*t),B[1]+D[1]*t,z);
       const path=new T.CatmullRomCurve3([new T.Vector3(s*(sh-8),yS-8.4,0),P(0,0),P(arm*.27,-.6),P(arm*.54,-.8),P(arm*.78,1.6),P(arm-3,4.6)]),z=new T.Vector3(0,0,1),pt=new T.Vector3(),tg=new T.Vector3(),n1=new T.Vector3(),n2=new T.Vector3();
@@ -152,7 +159,7 @@ export class Viewer{
       this.mesh('sleeve'+s,this.m.cloth,28,40,(u,v)=>{const w=.22*Math.sin(v*34+u*9)*smooth(v,.35,.6)*(1-smooth(v,.9,1)),p=sl(u,v,0,lenS);p[2]+=w;p[1]+=w;return p},{closed:true,off:[s*30,0,0],label:s<0?'Sleeve':0});
       if(d.sleeve!=='short'&&ty!=='shirt'){const cu=tube(()=>end+.25);this.mesh('cuff'+s,this.m.collar,28,3,(u,v)=>cu(u,v,lenS-.035,lenS),{closed:true,off:[s*30,0,0]})}
       const w=path.getPoint(1),dv=path.getTangent(1);const hx=w.x+dv.x*5.6,hy=w.y+dv.y*5.6;
-      this.blob('hand'+s,this.m.skin,hx,hy,w.z+1.5,2.2,8.6,4,s*ang);this.blob('thumb'+s,this.m.skin,w.x+dv.x*4,w.y+dv.y*4,w.z+5.2,1.3,4.2,1.4,s*ang);
+      this.blob('hand'+s,this.m.skin,hx,hy,w.z+1.5,2.2*hs,8.6*hs,4*hs,s*ang);this.blob('thumb'+s,this.m.skin,w.x+dv.x*4,w.y+dv.y*4,w.z+5.2*hs,1.3*hs,4.2*hs,1.4*hs,s*ang);
       // legs, trousers, shoes
       const lx=s*Math.max(m.hip/(2*PI)*.56,7.4),th=m.hip*.57/(2*PI),wy=yW-3,cr=H*.465;
       const leg=curve([[4,3.4,3.6],[H*.16,4.8,5.4],[H*.27,5.2,5.4],[cr,th*.92,th*.95]]);
@@ -166,7 +173,7 @@ export class Viewer{
     const bw=axes(m.waist,.76),bc=axes(m.chest-2,.7),bq=curve([[yW-5,bw[0]*1.02,bw[1]*1.02],[yW,bw[0]*.97,bw[1]*.97],[yC,bc[0],bc[1]],[yS-7,sh*.88,bc[1]*.85],[yS-1,sh*.7,bc[1]*.6],[yN,nk+1,nk+1]]);
     this.mesh('form',this.m.form,36,30,(u,v)=>{const y=mix(yN,yW-5,v),p=bq(y),a=u*2*PI;return[p[0]*Math.cos(a),y,p[1]*Math.sin(a)]},{closed:true});
     // collar and neck
-    const hh=H*.134,chin=H-hh;
+    const chin=H-hh;
     this.mesh('neck',this.m.skin,24,8,(u,v)=>{const a=u*2*PI,r=mix(Math.min(nk*.86,hh*.27),nk*.98,smooth(v,.1,1));return[r*Math.cos(a),mix(chin+5,yN-3,v),mix(-2.2,-.8,v)+r*Math.sin(a)]},{closed:true});
     const ch=ty==='suit'||ty==='shirt'?4.2:1.3;
     this.mesh('collar',this.m.collar,40,6,(u,v)=>{const a=u*2*PI+PI/2,fr=Math.max(0,Math.sin(a)),dip=ch>2?1.6*fr**8:0,r=nk+1+(ch>2?v*.9:.25*Math.sin(v*PI));return[r*Math.cos(a),yN+.6+(1-v)*ch-dip,-.6+r*Math.sin(a)]},{closed:true,off:[0,14,0]});
@@ -179,18 +186,18 @@ export class Viewer{
         return[p[0]*pow(co,.95)+f*.35*co,y,(z>0?belly*.5*low:0)+(p[1]+f)*pow(Math.sin(th),.8)]},{uv:planar(this.gr),loose:p=>smooth(yS-p[1],10,90),off:[0,0,z*82],label:z>0?'Robe front':'Robe back'});
     }
     // head
-    const hr=hh*.335,hd=hh*.43,cy=H,hx=curve([[0,.02,.02,-.4],[.05,.46,.46,-.5],[.16,.8,.82,-.5],[.32,.98,1,-.4],[.5,1,.99,0],[.66,.93,.9,.6],[.8,.78,.78,1.4],[.91,.55,.6,2.2],[.975,.3,.36,2.6],[1,.02,.02,2.6]]);
+    const hr=hh*(child?.36:women?.325:.335),hd=hh*(child?.44:.43),cy=H,jw=child?.93:women?.9:1,hx=curve([[0,.02,.02,-.4],[.05,.46,.46,-.5],[.16,.8,.82,-.5],[.32,.98,1,-.4],[.5,1,.99,0],[.66,.93,.9,.6],[.8,.78*jw,.78,1.4],[.91,.55*jw,.6,2.2],[.975,.3,.36,2.6],[1,.02,.02,2.6]]);
     const G=(a,b)=>Math.exp(-a*a-b*b);
     const head=(th,t,g=0)=>{const p=hx(t),x=(hr*p[0]+g)*Math.cos(th),s=Math.sin(th);let z=p[2]+(hd*p[1]+g)*(s>0?s*.9:s);
-      if(s>0){const X=x/hr;z+=hh*(.085*G(X/.17,(t-.63)/.055)+.045*G(X/.12,(t-.52)/.09)-.028*G((Math.abs(X)-.42)/.2,(t-.49)/.05)+.02*G(X/.32,(t-.775)/.035)+.018*G(X/.3,(t-.92)/.05))}return[x,cy-t*hh,z]};
-    this.gf={hr,hh};
-    this.mesh('faceF',this.m.face,56,56,(u,v)=>head(u*PI,v),{uv:p=>[p[0]/(2*hr*1.04)+.5,(p[1]-chin)/hh]});this.mesh('faceB',this.m.skin,32,32,(u,v)=>head(PI+u*PI,v));
-    for(const s of[1,-1])this.blob('ear'+s,this.m.skin,s*hr*1.0,cy-hh*.56,-.8,.8,hh*.13,1.7);
+      if(s>0){const X=x/hr;z+=hh*((child?.055:women?.072:.085)*G(X/.17,(t-.63)/.055)+.045*G(X/.12,(t-.52)/.09)-.028*G((Math.abs(X)-.42)/.2,(t-.49)/.05)+.02*(fem?1.35:1)*G(X/.32,(t-.775)/.035)+.018*G(X/.3,(t-.92)/.05))}return[x,cy-t*hh,z]};
+    this.gf={hr,hd,hx,fem};
+    this.mesh('face',this.m.face,112,64,(u,v)=>head(u*2*PI,v),{closed:true});
+    for(const s of[1,-1])if(!this.photo?.[s>0?'r':'l'])this.blob('ear'+s,this.m.skin,s*hr*1.0,cy-hh*.56,-.8,.8,hh*.13,1.7);
     if(d.head!=='none'){const cap=d.head==='cap',mat=cap?this.m.cap:this.m.hair;
       this.mesh('hat',mat,48,20,(u,v)=>{const th=u*2*PI,s=Math.sin(th);
         if(cap){const e=mix(.36,.2,smooth(s,-.6,.8)),b=head(th,.33,.75),yb=cy-e*hh,yt=cy+hh*.13;if(v<.35){const r=v/.35;return[b[0]*r*.95,yt+(1-r)*.8,-.4+(b[2]+.4)*r*.95]}const q=(v-.35)/.65;return[b[0]*mix(.95,1,q),mix(yt,yb,q),-.4+(b[2]+.4)*mix(.95,1,q)]}
         const e=mix(.74,.2,smooth(s,-.35,.55));return head(th,v*e,.55*(1-smooth(v,.93,1))+.05)},{closed:true,off:[0,cap?24:0,0],label:cap?'Cap':0});
-      if(!cap&&women)this.blob('bun',this.m.hair,0,cy-hh*.2,-hd*1.15,4.6,4.6,4.2)}
+      if(!cap&&fem)this.blob('bun',this.m.hair,0,cy-hh*.2,-hd*1.15,4.6,4.6,4.2)}
     // measuring tapes
     if(this.tape){const ring=(n,y,l)=>{const mx=at(0,y,1);this.mesh('tape'+n,this.m.tape,64,1,(u,v)=>at(u*2*PI,y+.55-v*1.1,.7),{});this.labels.push([l,new T.Vector3(mx[0],y,3)])};
       this.labels=[];ring('c',yC,['Chest','chest']);ring('w',yW,['Waist','waist']);if(hem<yH)ring('h',yH,['Hip','hip']);
@@ -204,15 +211,13 @@ export class Viewer{
     M.collar.color.set(d.type==='suit'?'#f4f2ef':d.type==='shirt'?d.fabric:d.layout==='plain'?d.fabric:d.trim);M.cap.color.copy(dark).multiplyScalar(.92);M.skin.color.set(d.skin);
     paint(this.tx.top.image,this.gt,d.type==='agbada'?{...d,layout:'plain'}:d,false);this.tx.top.needsUpdate=true;
     if(d.type==='agbada'){paint(this.tx.robe.image,this.gr,d,true);this.tx.robe.needsUpdate=true}
-    // face: the photo is feathered into the skin colour
-    const cv=this.tx.face.image,c=cv.getContext('2d'),S=cv.width;c.fillStyle=d.skin;c.fillRect(0,0,S,S);
-    if(this.photo){const o=document.createElement('canvas');o.width=o.height=S;const q=o.getContext('2d');q.drawImage(this.photo,S*.03,S*.13,S*.94,S*.88);q.globalCompositeOperation='destination-in';q.setTransform(S*.47,0,0,S*.45,S/2,S*.565);const g=q.createRadialGradient(0,0,.72,0,0,1);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');q.fillStyle=g;q.fillRect(-2,-2,4,4);c.drawImage(o,0,0)}
-    else{c.fillStyle='#0000001c';for(const s of[-1,1]){c.beginPath();c.ellipse(S*(.5+s*.19),S*.5,S*.085,S*.02,0,0,7);c.fill()}c.fillStyle='#5a10101f';c.beginPath();c.ellipse(S*.5,S*.775,S*.13,S*.018,0,0,7);c.fill()}
+    this.paintFace(d);
     this.tx.face.needsUpdate=true;
   }
   takeApart(on){this.apartTo=on?1:0;this.dirty=true;this.loop()}
   showTape(on){this.tape=on;this.dirty=true;this.loop()}
-  setPhoto(cv){this.photo=cv;this.paintNow=true;this.loop()}
+  // Pictures of the front (f) and both sides (l, r), each 960 x 1200 with the head in the guide
+  setPhoto(p){this.photo=p;this.dirty=true;this.paintNow=true;this.loop()}
   step(dt){
     this.t+=dt;this.time.value=this.t;const q=1-Math.exp(-dt*7);
     if(this.dirty){let far=0;for(const k in this.to){if(typeof this.to[k]!=='number')continue;const v=this.to[k]-this.cur[k];far=Math.max(far,Math.abs(v));this.cur[k]=Math.abs(v)<.06?this.to[k]:this.cur[k]+v*q}this.build();if(far<.06)this.dirty=false;if(!this.dirty)this.paintNow=true}
@@ -224,13 +229,31 @@ export class Viewer{
     const a=this.apart;for(const k in this.parts){const p=this.parts[k];p.mesh.position.set(p.off[0]*a,p.off[1]*a,p.off[2]*a)}
     if(this.parts.form)this.parts.form.mesh.visible=a>.04;
     const see=this.tape&&this.d?.type==='agbada';this.m.robe.transparent=this.m.robeBack.transparent=see;this.m.robe.opacity=this.m.robeBack.opacity=see?.28:1;this.m.robe.depthWrite=this.m.robeBack.depthWrite=!see;
-    this.g.rotation.y=this.yaw;const H=this.cur.height,A=this.cam.aspect,tan=Math.tan(13*PI/180);
-    const hF=mix(this.o.frame||212,300*Math.max(1,.8/A),a),wF=mix(this.d.type==='agbada'?148:118,235,a),dist=mix(Math.max(hF/2/tan,wF/2/tan/A),92+H*.05,this.focus),y=mix(this.o.mid??(98-a*2),H*.9,this.focus);
+    this.g.rotation.y=this.yaw;this.g.updateMatrixWorld();const kid=/boy|girl/.test(this.d.sex),H=this.cur.height,A=this.cam.aspect,tan=Math.tan(13*PI/180);
+    const hF=mix(this.o.frame||(kid?H*1.3:212),300*Math.max(1,.8/A)*(kid?H/172:1),a),wF=mix(this.d.type==='agbada'?148*(kid?H/172:1):118*(kid?H/172:1),235*(kid?H/172:1),a),dist=mix(Math.max(hF/2/tan,wF/2/tan/A),(kid?70:92)+H*.05,this.focus),y=mix(this.o.mid??(kid?H*.57:98-a*2),H*.91,this.focus);
     this.cam.position.set(0,y+Math.sin(this.pitch)*dist,Math.cos(this.pitch)*dist);this.cam.lookAt(0,y,0);this.r.render(this.s,this.cam);this.o.onDraw?.(this);
   }
   where(v){const p=v.clone();this.g.localToWorld(p);p.project(this.cam);return[(p.x+1)/2*this.box.clientWidth,(1-p.y)/2*this.box.clientHeight]}
   pieces(){return Object.values(this.parts).filter(p=>p.mesh.visible&&p.label).map(p=>{const b=p.mesh.geometry;b.computeBoundingBox();const c=b.boundingBox.getCenter(new T.Vector3()).add(p.mesh.position);if(!/Trousers|Sleeve|Cap/.test(p.label))c.y=b.boundingBox.min.y+8;return[p.label,this.where(c)]})}
   loop(){if(this.raf||!this.cur)return;let last=performance.now();const f=n=>{this.raf=0;if(!this.seen||document.hidden)return;const dt=Math.min(.1,(n-last)/1000);last=n;this.step(dt);this.draw();this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f);if(!this.vis){this.vis=true;document.addEventListener('visibilitychange',()=>document.hidden||this.loop())}}
+  // Wraps the face pictures around the head. Each point takes its colour from the picture that saw it best.
+  paintFace(d){
+    const cv=this.tx.face.image,c=cv.getContext('2d'),W=cv.width,H=cv.height,{hr,hd,hx,fem}=this.gf,p=this.photo;c.fillStyle=d.skin;c.fillRect(0,0,W,H);
+    if(!p?.f){c.fillStyle=fem?'#7a1f2a55':'#5a101022';c.beginPath();c.ellipse(W*.25,H*.778,W*.03,H*.016,0,0,7);c.fill();c.fillStyle='#0000001c';for(const s of[-1,1]){c.beginPath();c.ellipse(W*(.25+s*.062),H*.49,W*.026,H*.016,0,0,7);c.fill()}return}
+    const read=q=>q&&q.getContext('2d',{willReadFrequently:true}).getImageData(0,0,960,1200).data,F=read(p.f),L=read(p.l),R=read(p.r),out=c.getImageData(0,0,W,H),O=out.data,sk=[O[0],O[1],O[2]],t3=[0,0,0];
+    const px=(I,x,y,o)=>{x=clamp(x,0,958);y=clamp(y,0,1198);const X=x|0,Y=y|0,a=x-X,b=y-Y,i=(Y*960+X)*4;for(let j=0;j<3;j++)o[j]=(I[i+j]*(1-a)+I[i+4+j]*a)*(1-b)+(I[i+3840+j]*(1-a)+I[i+3844+j]*a)*b};
+    const zMid=.02*hd,zHalf=1.075*hd,yy=t=>216+(t-.12)/.88*708,fx=x=>480+x/hr*270,sx=(z,s)=>480-s*(z-zMid)/zHalf*373;
+    // match the light in the side pictures to the front one, on the cheek both can see
+    const gain=(I,s)=>{const g=[1,1,1];if(!I)return g;const a=[0,0,0],b=[0,0,0];for(let t=.55;t<.72;t+=.02)for(let q=.75;q<.95;q+=.04){const r=hx(t),th=PI/2-s*q,x=hr*r[0]*Math.cos(th),z=r[2]+hd*r[1]*.9*Math.sin(th);px(F,fx(x),yy(t),t3);t3.forEach((v,j)=>a[j]+=v);px(I,sx(z,s),yy(t),t3);t3.forEach((v,j)=>b[j]+=v)}return g.map((_,j)=>clamp(a[j]/(b[j]||1),.6,1.7))};
+    const gl=gain(L,-1),gr=gain(R,1);
+    for(let j=0;j<H;j++){const t=j/(H-1),r=hx(t),y=yy(t),edge=smooth(t,.1,.17)*(1-smooth(t,.965,1));
+      for(let i=0;i<W;i++){const th=i/(W-1)*2*PI,co=Math.cos(th),si=Math.sin(th),x=hr*r[0]*co,z=r[2]+hd*r[1]*(si>0?si*.9:si),s=co>0?1:-1,I=s>0?R:L,g=s>0?gr:gl,k=(j*W+i)*4;
+        const wf=I?smooth(si,.42,.78):smooth(si,.2,.5),ws=I?(1-wf)*smooth(si,-.62,-.3)*(1-smooth(t,.8,.88)):0;let o0=0,o1=0,o2=0;
+        if(wf>0){px(F,fx(x),y,t3);o0+=t3[0]*wf;o1+=t3[1]*wf;o2+=t3[2]*wf}
+        if(ws>0){px(I,sx(z,s),y,t3);o0+=t3[0]*g[0]*ws;o1+=t3[1]*g[1]*ws;o2+=t3[2]*g[2]*ws}
+        const w=wf+ws;O[k]=mix(sk[0],o0+sk[0]*(1-w),edge);O[k+1]=mix(sk[1],o1+sk[1]*(1-w),edge);O[k+2]=mix(sk[2],o2+sk[2]*(1-w),edge)}}
+    c.putImageData(out,0,0);
+  }
   // A still picture, for saving
   picture(bg){const w=1080,h=1350,s=[this.box.clientWidth,this.box.clientHeight],pr=this.r.getPixelRatio();this.r.setPixelRatio(1);this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.draw();
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.drawImage(this.r.domElement,0,0);this.r.setPixelRatio(pr);this.r.setSize(...s);this.cam.aspect=s[0]/s[1];this.cam.updateProjectionMatrix();this.draw();return c}

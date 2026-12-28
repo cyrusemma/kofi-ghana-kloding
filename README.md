@@ -6,7 +6,8 @@ Website and 3D fitting room for Kofi Ghana Kloding, a clothing maker in Accra.
 - Shows Kofi's styles. "Try in 3D" opens one in the fitting room.
 - The fitting room rebuilds the outfit from the customer's height, weight and tape measurements.
 - "Take apart" separates the outfit into its pieces. "Sizes" shows the tape lines.
-- A customer can put their own face on the model. The photo stays in their browser and is never uploaded.
+- There are four body models: man, woman, boy and girl.
+- An adult customer can put their own face on the model. The scan asks for the front and both sides. The photos stay in their browser and are never uploaded. Children's faces are not scanned.
 - The order goes to Kofi as a WhatsApp message. Sizes the customer did not type are marked "estimated".
 
 ## Files

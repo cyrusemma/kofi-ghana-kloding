@@ -44,8 +44,8 @@
     <fieldset><legend>Units for the tape</legend><div class="opts" id="o-unit"></div></fieldset>
     <div id="sizes"></div><button class="btn line" type="button" id="reset">Clear my sizes</button></div>
    <div class="pane" id="p-face" role="tabpanel" aria-labelledby="t-face" hidden>
-    <p>Put your own face on the model. The picture stays on your phone or computer. It is never uploaded or sent to Kofi.</p>
-    <div class="row"><button class="btn" type="button" id="scan">Use my camera</button><button class="btn line" type="button" id="up">Choose a photo</button><button class="btn line" type="button" id="noface" hidden>Remove my face</button></div>
+    <div class="pane" id="facebox"><p>Put your own face on the model. We ask for the front, then each side. The pictures stay on your phone or computer. They are never uploaded or sent to Kofi.</p>
+    <div class="row"><button class="btn" type="button" id="scan">Scan my face</button><button class="btn line" type="button" id="up">Use photos</button><button class="btn line" type="button" id="noface" hidden>Remove my face</button></div></div><p id="kidmsg" hidden>Face scanning is for adults only. For a child, choose a skin tone and hair.</p>
     <input type="file" id="file" accept="image/*" hidden>
     <p class="hint" id="facemsg" role="status"></p>
     <fieldset><legend>Skin tone</legend><div class="opts sw" id="o-skin"></div></fieldset>
@@ -65,7 +65,7 @@
 </div></section>
 </main>
 <footer><div class="in"><span>Kofi Ghana Kloding, Accra, Ghana</span><a href="#top">Back to top</a></div></footer>
-<dialog id="dlg" aria-label="Fit your face"><div><p id="dtip">Fit your face to the oval: hairline at the top, chin at the bottom.</p><canvas id="cam" width="480" height="600"></canvas><label>Size<input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1"></label><div class="row"><button class="btn" type="button" id="use">Take picture</button><button class="btn line" type="button" id="cancel">Cancel</button></div></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div><ol class="steps" id="steps"><li>Front</li><li>One side</li><li>Other side</li></ol><h3 id="dt"></h3><p id="dtip"></p><canvas id="cam" width="480" height="600"></canvas><p class="bad" id="dwarn" role="status"></p><label id="zl">Zoom, and drag the picture to line it up<input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1"></label><div class="row"><button class="btn" type="button" id="use"></button><button class="btn line" type="button" id="again">Take again</button><button class="btn line" type="button" id="pick">Choose a photo</button><button class="btn line" type="button" id="skip">Skip the sides</button><button class="btn line" type="button" id="cancel">Cancel</button></div></div></dialog>
 <script src="studio.js" defer></script><script src="app.js" defer></script>
 </body>
 </html>

@@ -16,6 +16,8 @@ const STYLES=[
 // ---- END OF EDIT AREA ----
 THREAD.Wine=FABRIC.Wine;const TRIM={...FABRIC,...THREAD};
 const TYPES=[['agbada','Agbada'],['kaftan','Kaftan'],['suit','Suit'],['shirt','Shirt'],['dress','Dress']],LAY=[['neck','Neck and chest'],['panel','Chest panel'],['stripe','Side stripe'],['plain','Plain']],MOT=[['arches','Arches'],['circles','Circles'],['diamonds','Diamonds'],['floral','Floral'],['dots','Dots']],SLV=[['long','Long'],['short','Short']],HEAD=[['cap','Cap'],['hair','Hair'],['none','No hair']];
+const WHO=[['men','Man'],['women','Woman'],['boy','Boy'],['girl','Girl']],BODY={men:[175,75],women:[165,65],boy:[125,25],girl:[125,25]},isKid=()=>st.sex==='boy'||st.sex==='girl';
+const who=v=>{if(v===st.sex)return;st.sex=v;st.own={};st.m={height:BODY[v][0],weight:BODY[v][1]};if(isKid()&&photo)dropFace()};
 const SKIN=['#3f261b','#573524','#6f4732','#8a5a3e','#a87450','#c99a76','#e6c3a4'];
 const SIZE=[['height','Height','Without shoes'],['weight','Weight','In kilograms'],['neck','Neck','Around the base, one finger under the tape'],['shoulder','Shoulder','Across the back, edge to edge'],['chest','Chest','Around the fullest part, arms down'],['waist','Waist','Where trousers sit'],['hip','Hip','Around the widest part'],['sleeve','Sleeve','Shoulder edge to wrist'],['top','Top length','Shoulder to where the hem should fall'],['trouser','Trouser length','Waist to ankle, on the outside']];
 const $=i=>document.getElementById(i),wa=t=>'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -38,23 +40,22 @@ const group=(t,h,c='')=>`<fieldset><legend>${t}</legend><div class="opts ${c}">$
 function drawDesign(){
  const d=st.d,emb=!['suit','shirt'].includes(d.type),pat=emb&&(d.layout!=='plain');
  $('p-design').innerHTML=group('Outfit',opts('type',TYPES,d.type))+group('Cloth: '+d.fabric,sw('fabric',FABRIC,d.fabric),'sw')+(emb?group('Embroidery',opts('layout',LAY,d.layout)):'')+(pat?group('Pattern',opts('motif',MOT,d.motif))+group('Panel: '+d.trim,sw('trim',{...FABRIC,Bronze:THREAD.Bronze},d.trim),'sw')+group('Thread: '+d.thread,sw('thread',THREAD,d.thread),'sw'):'')+(d.type==='suit'?group('Tie: '+d.trim,sw('trim',FABRIC,d.trim),'sw'):'')+(['kaftan','shirt','dress'].includes(d.type)?group('Sleeves',opts('sleeve',SLV,d.sleeve)):'');
- $('o-sex').innerHTML=opts('sex',[['men','Man'],['women','Woman']],st.sex);$('o-unit').innerHTML=opts('unit',[['in','Inches'],['cm','Centimetres']],st.unit);
+ $('o-sex').innerHTML=opts('sex',WHO,st.sex);$('facebox').hidden=isKid();$('kidmsg').hidden=!isKid();$('o-unit').innerHTML=opts('unit',[['in','Inches'],['cm','Centimetres']],st.unit);
  $('o-head').innerHTML=opts('head',HEAD,d.head);$('o-skin').innerHTML=SKIN.map((c,i)=>`<button type="button" data-k="skin" data-v="${c}" style="--c:${c}" aria-label="Skin tone ${i+1}" aria-pressed="${c===st.skin}"></button>`).join('');
 }
 document.querySelector('.panel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.tagName!=='BUTTON')return;const{k,v}=b.dataset;
- if(k==='sex'||k==='unit'||k==='skin')st[k]=v;else{st.d[k]=v;if(k!=='head')st.style='';
-  if(k==='type'){delete st.own.top;for(const x of['yoke','stripe','edge'])delete st.d[x];if(v==='dress')st.sex='women';if((v==='suit'||v==='dress')&&st.d.head==='cap')st.d.head='hair';if(v==='agbada'||v==='suit')st.d.sleeve='long';if(!['suit','shirt'].includes(v)&&st.d.motif==='none')Object.assign(st.d,{motif:'arches',layout:'neck',trim:'Black',thread:'Gold'})}
+ if(k==='sex')who(v);else if(k==='unit'||k==='skin')st[k]=v;else{st.d[k]=v;if(k!=='head')st.style='';
+  if(k==='type'){delete st.own.top;for(const x of['yoke','stripe','edge'])delete st.d[x];if(v==='dress')who(isKid()?'girl':'women');if((v==='suit'||v==='dress')&&st.d.head==='cap')st.d.head='hair';if(v==='agbada'||v==='suit')st.d.sleeve='long';if(!['suit','shirt'].includes(v)&&st.d.motif==='none')Object.assign(st.d,{motif:'arches',layout:'neck',trim:'Black',thread:'Gold'})}
   if(k==='fabric')delete st.d.yoke;if(k==='trim'){delete st.d.stripe;delete st.d.edge}}
  drawDesign();sizes();push();document.querySelector(`[data-k="${k}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const s=STYLES[b.dataset.try];if(s.d.type!==st.d.type)delete st.own.top;st.d={...s.d};st.style=s.name;if(s.d.type==='dress')st.sex='women';else if(s.d.type!=='shirt')st.sex='men';drawDesign();sizes();push();$('fit').scrollIntoView()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const s=STYLES[b.dataset.try];if(s.d.type!==st.d.type)delete st.own.top;st.d={...s.d};st.style=s.name;if(s.d.type==='dress')who(isKid()?'girl':'women');else if(s.d.type!=='shirt')who(isKid()?'boy':'men');drawDesign();sizes();push();$('fit').scrollIntoView()});
 
 // ---- Sizes ----
 $('sizes').innerHTML=SIZE.map(([k,n,t])=>`<div class="size" id="z-${k}"><label for="n-${k}">${n}<small id="s-${k}">${t}</small></label><input type="range" id="r-${k}" aria-label="${n} slider"><input type="number" id="n-${k}" inputmode="decimal" step="any"></div>`).join('');
-const LIM=has3d?KGK.LIMITS:{};
-function sizes(skip){const a=all();for(const[k,n,t]of SIZE){const L=LIM[k];if(!L)continue;const r=$('r-'+k),i=$('n-'+k);r.min=out(k,L[0]);r.max=out(k,L[1]);r.step=isCm(k)?(k==='height'||k==='weight'?1:.5):.25;r.value=out(k,a[k]);if(i!==skip)i.value=out(k,a[k]);
+function sizes(skip){const LIM=has3d?KGK.limits(st.sex):{};const a=all();for(const[k,n,t]of SIZE){const L=LIM[k];if(!L)continue;const r=$('r-'+k),i=$('n-'+k);r.min=out(k,L[0]);r.max=out(k,L[1]);r.step=isCm(k)?(k==='height'||k==='weight'?1:.5):.25;r.value=out(k,a[k]);if(i!==skip)i.value=out(k,a[k]);
  const set=k==='height'||k==='weight'||k in st.own,off=a[k]<L[0]-.2||a[k]>L[1]+.2,s=$('s-'+k);s.className=off?'bad':'';s.textContent=off?`Please check this. The model shows ${out(k,L[0])} to ${out(k,L[1])} ${un(k)}.`:`${t} · ${un(k)}${set?'':', estimated'}`;$('z-'+k).hidden=k==='trouser'&&st.d.type==='dress'}}
 $('sizes').addEventListener('input',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value);if(!(v>0))return;const c=back(k,v);if(k==='height'||k==='weight')st.m[k]=c;else st.own[k]=c;sizes(e.target);push()});
-$('reset').onclick=()=>{st.own={};st.m={height:175,weight:75};sizes();push()};
+$('reset').onclick=()=>{st.own={};st.m={height:BODY[st.sex][0],weight:BODY[st.sex][1]};sizes();push()};
 
 // ---- 3D ----
 const push=()=>{keep();message();if(!view)return;view.set(all(),real())};
@@ -84,27 +85,44 @@ const open=t=>{for(const x of tabs){$('p-'+x).hidden=x!==t;$('t-'+x).setAttribut
 tabs.forEach((t,i)=>{$('t-'+t).onclick=()=>open(t);$('t-'+t).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+4)%4];open(n);$('t-'+n).focus()}}});
 
 // ---- Face: everything happens on this device ----
-const cam=$('cam'),cx=cam.getContext('2d',{willReadFrequently:true}),OW=270,OH=354,OX=105,OY=108;let src=null,live=null,px=0,py=0,raf=0;
-function frame(){if(!src)return;const w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(w){const s=Math.max(480/w,600/h)*$('zoom').value;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#2a0b14';cx.fillRect(0,0,480,600);cx.save();cx.translate(240+px,285+py);cx.scale(live?-s:s,s);cx.drawImage(src,-w/2,-h/2);cx.restore()}}
-function look(){frame();cx.save();cx.fillStyle='#2a0b1499';cx.beginPath();cx.rect(0,0,480,600);cx.moveTo(240+OW/2,OY+OH/2);cx.ellipse(240,OY+OH/2,OW/2,OH/2,0,0,7,true);cx.fill();cx.strokeStyle='#ebc06a';cx.lineWidth=4;cx.beginPath();cx.ellipse(240,OY+OH/2,OW/2,OH/2,0,0,7);cx.stroke();cx.restore();raf=src?requestAnimationFrame(look):0}
-const show=()=>{px=py=0;$('zoom').value=1;$('use').textContent=live?'Take picture':'Use this face';$('dlg').showModal();cancelAnimationFrame(raf);look()};
-const stop=()=>{live?.getTracks().forEach(t=>t.stop());live=src=null;cancelAnimationFrame(raf)};
-$('scan').onclick=async()=>{$('facemsg').textContent='';try{live=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}}});const v=document.createElement('video');v.playsInline=v.muted=true;v.srcObject=live;await v.play();src=v;show()}catch{stop();$('facemsg').textContent='The camera could not be opened. Allow it in your browser, or choose a photo.'}};
-$('up').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.src=URL.createObjectURL(f);try{await i.decode();src=i;show()}catch{$('facemsg').textContent='That picture could not be opened. Try a JPG or PNG.'}};
-let pd=null;cam.onpointerdown=e=>{pd=[e.clientX,e.clientY];cam.setPointerCapture(e.pointerId)};cam.onpointermove=e=>{if(!pd)return;const s=480/cam.clientWidth;px+=(e.clientX-pd[0])*s;py+=(e.clientY-pd[1])*s;pd=[e.clientX,e.clientY]};cam.onpointerup=cam.onpointercancel=()=>pd=null;
-$('dlg').addEventListener('close',stop);$('cancel').onclick=()=>$('dlg').close();
-$('use').onclick=()=>{cancelAnimationFrame(raf);frame();photo=document.createElement('canvas');photo.width=OW*2;photo.height=OH*2;photo.getContext('2d').drawImage(cam,OX,OY,OW,OH,0,0,OW*2,OH*2);
+const cam=$('cam'),cx=cam.getContext('2d',{willReadFrequently:true});let src=null,live=null,vid=null,frozen=false,px=0,py=0,raf=0,step=0,shots={},busy=false;
+const STEPS=[['f','Look straight at the camera','Stand in even light, with no glasses or cap. Hairline at the top of the oval, chin at the bottom.'],['l','Now turn your head to your left','Turn until your ear faces the camera, then hold still. The picture takes itself after 3 seconds.'],['r','Now turn your head to your right','The same again on the other side.']];
+function frame(c,q,mirror){if(!src)return;const w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(!w)return;const s=Math.max(480/w,600/h)*$('zoom').value;c.setTransform(q,0,0,q,0,0);c.fillStyle='#2a0b14';c.fillRect(0,0,480,600);c.save();if(mirror){c.translate(480,0);c.scale(-1,1)}c.translate(240+px,285+py);c.scale(s,s);c.drawImage(src,-w/2,-h/2);c.restore()}
+// The guide: an oval for the front, the outline of a head from the side for the other two
+function shape(c){if(!step){c.moveTo(375,285);c.ellipse(240,285,135,177,0,0,7,true);return}
+ const k=(step===1?1:-1)*(live&&!frozen?-1:1),X=x=>240+k*x;c.moveTo(X(150),130);c.bezierCurveTo(X(158),190,X(150),225,X(152),245);c.lineTo(X(186),318);c.lineTo(X(158),334);c.lineTo(X(166),366);c.lineTo(X(156),390);c.lineTo(X(154),440);c.quadraticCurveTo(X(120),470,X(60),455);c.lineTo(X(-20),410);c.quadraticCurveTo(X(-150),400,X(-184),270);c.quadraticCurveTo(X(-190),110,X(-20),84);c.quadraticCurveTo(X(110),70,X(150),130)}
+function look(){const m=live&&!frozen;frame(cx,1,m);cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#2a0b1488';cx.beginPath();cx.rect(0,0,480,600);shape(cx);cx.fill('evenodd');cx.strokeStyle='#ebc06a';cx.lineWidth=4;cx.beginPath();shape(cx);cx.stroke();if(!step){cx.globalAlpha=.6;cx.lineWidth=2;cx.beginPath();cx.moveTo(120,268);cx.lineTo(360,268);cx.stroke();cx.globalAlpha=1}
+ if(count){cx.fillStyle='#fff';cx.font='600 120px Jost,sans-serif';cx.textAlign='center';cx.fillText(count,240,590)}raf=requestAnimationFrame(look)}
+let count=0;
+function ui(){const m=live&&!frozen;[...$('steps').children].forEach((e,i)=>e.className=i===step?'on':i<step?'ok':'');$('dt').textContent=STEPS[step][1];$('dtip').textContent=m||!step?STEPS[step][2]:live?'Line your head up with the outline.':'Choose a photo of this side, then line it up with the outline.';
+ $('use').textContent=m?'Take picture':'Use this picture';$('use').disabled=!src||busy;$('again').hidden=!(live&&frozen);$('pick').hidden=!!live;$('pick').textContent=src?'Choose another photo':'Choose a photo';$('skip').hidden=!step;$('zl').hidden=!src}
+const fresh=()=>{px=py=0;$('zoom').value=1;$('dwarn').textContent='';frozen=false;src=live?vid:null;ui()};
+const show=()=>{step=0;shots={};fresh();if(!$('dlg').open)$('dlg').showModal();cancelAnimationFrame(raf);look()};
+const stop=()=>{live?.getTracks().forEach(t=>t.stop());live=vid=src=null;busy=false;count=0;cancelAnimationFrame(raf)};
+$('scan').onclick=async()=>{$('facemsg').textContent='';try{live=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}}});vid=document.createElement('video');vid.playsInline=vid.muted=true;vid.srcObject=live;await vid.play();show()}catch{stop();$('facemsg').textContent='The camera could not be opened. Allow it in your browser, or use photos.'}};
+$('up').onclick=()=>{$('facemsg').textContent='';show()};$('pick').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.src=URL.createObjectURL(f);try{await i.decode();fresh();src=i;ui();check()}catch{$('dwarn').textContent='That picture could not be opened. Try a JPG or PNG.'}};
+let pd=null;cam.onpointerdown=e=>{pd=[e.clientX,e.clientY];cam.setPointerCapture(e.pointerId)};cam.onpointermove=e=>{if(!pd)return;const s=600/cam.clientHeight,k=live&&!frozen?-1:1;px+=k*(e.clientX-pd[0])*s;py+=(e.clientY-pd[1])*s;pd=[e.clientX,e.clientY]};cam.onpointerup=cam.onpointercancel=()=>pd=null;
+// Looks at light and sharpness, and says what to fix
+function check(){const c=document.createElement('canvas');c.width=480;c.height=600;const q=c.getContext('2d',{willReadFrequently:true});frame(q,1);const d=q.getImageData(150,150,180,270).data,L=(x,y)=>{const i=(y*180+x)*4;return d[i]*.3+d[i+1]*.59+d[i+2]*.11};let a=0,b=0,e=0,n=0;
+ for(let y=1;y<269;y+=2)for(let x=1;x<179;x+=2){const v=L(x,y);x<90?a+=v:b+=v;e+=Math.abs(4*v-L(x-1,y)-L(x+1,y)-L(x,y-1)-L(x,y+1));n++}
+ const m=(a+b)/n;$('dwarn').textContent=m<38?'This looks too dark. Face a window or a lamp and take it again.':m>225?'This looks too bright. Move out of the strong light and take it again.':!step&&Math.max(a,b)/Math.min(a,b)>1.7?'One side of the face is much darker. Turn towards the light and take it again.':e/n<1.1?'This looks blurry. Hold still and take it again.':''}
+function snap(){const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);src=c;frozen=true;check();ui()}
+$('use').onclick=async()=>{if(live&&!frozen){if(!step)return snap();busy=true;ui();for(count=3;count;count--){await new Promise(r=>setTimeout(r,1000));if(!$('dlg').open)return}busy=false;navigator.vibrate?.(120);snap();return}
+ const c=document.createElement('canvas');c.width=960;c.height=1200;frame(c.getContext('2d',{willReadFrequently:true}),2);shots[STEPS[step][0]]=c;if(step<2){step++;fresh()}else done()};
+$('again').onclick=fresh;$('skip').onclick=()=>done();$('cancel').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',stop);
+function done(){photo=shots;const q=photo.f.getContext('2d'),c=[0,0,0];let n=0;
  // skin tone from both cheeks, so the hands and neck match
- const c=[0,0,0];let n=0;for(const x of[.27,.73]){const p=cx.getImageData(OX+OW*x-9,OY+OH*.6,18,18).data;for(let i=0;i<p.length;i+=4,n++)for(let j=0;j<3;j++)c[j]+=p[i+j]}
- st.skin='#'+c.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');$('dlg').close();start();view?.setPhoto(photo);$('noface').hidden=false;$('facemsg').textContent='Your face is on the model.';drawDesign();push()};
-$('noface').onclick=()=>{photo=null;view?.setPhoto(null);st.skin=SKIN[2];$('noface').hidden=true;$('facemsg').textContent='';drawDesign();push()};
+ for(const x of[356,568]){const p=q.getImageData(x,606,36,36).data;for(let i=0;i<p.length;i+=4,n++)for(let j=0;j<3;j++)c[j]+=p[i+j]}
+ st.skin='#'+c.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');$('dlg').close();start();view?.setPhoto(photo);$('noface').hidden=false;$('facemsg').textContent=photo.l&&photo.r?'Your face is on the model, front and sides.':'Your face is on the model. Scan again with both sides for a closer match.';drawDesign();push()}
+function dropFace(){photo=null;view?.setPhoto(null);st.skin=SKIN[2];$('noface').hidden=true;$('facemsg').textContent=''}
+$('noface').onclick=()=>{dropFace();drawDesign();push()};
 
 // ---- WhatsApp order ----
 function text(){const d=st.d,a=all(),n=$('name').value.trim(),w=$('when').value,o=$('note').value.trim(),nm=(l,v)=>l.find(x=>x[0]===v)?.[1],emb=!['suit','shirt'].includes(d.type)&&d.layout!=='plain';
  const L=['Hello Kofi Ghana Kloding,'+(n?` my name is ${n}.`:''),`I'd like to order: ${st.style||nm(TYPES,d.type)}`,'',`Cloth: ${d.fabric}${d.yoke?' with cream top':''}`];
  if(emb)L.push(`Embroidery: ${nm(LAY,d.layout)}, ${nm(MOT,d.motif)}, ${d.thread} thread on ${d.trim}${d.stripe?', blue stripe':''}`);if(d.type==='suit')L.push('Tie shown: '+d.trim);L.push(`Sleeves: ${nm(SLV,d.sleeve)}`);
- L.push('',`For a ${st.sex==='men'?'man':'woman'}, ${out('height',a.height)} cm, ${out('weight',a.weight)} kg`);
+ L.push('',`For a ${WHO.find(w=>w[0]===st.sex)[1].toLowerCase()}, ${out('height',a.height)} cm, ${out('weight',a.weight)} kg`);
  const f=SIZE.slice(2).filter(([k])=>a[k]&&!(k==='trouser'&&d.type==='dress')),own=f.filter(([k])=>k in st.own),est=f.filter(([k])=>!(k in st.own)),row=([k,l])=>`${l}: ${out(k,a[k])} ${un(k)}`;
  if(own.length)L.push('','My measurements',...own.map(row));if(est.length)L.push('','Estimated only, please measure me',...est.map(row));
  if(w||o)L.push('');if(w){const[y,m,q]=w.split('-').map(Number);L.push('Needed by: '+new Date(y,m-1,q).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))}if(o)L.push('Note: '+o);
