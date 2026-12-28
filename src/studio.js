@@ -235,7 +235,9 @@ export class Viewer{
   }
   where(v){const p=v.clone();this.g.localToWorld(p);p.project(this.cam);return[(p.x+1)/2*this.box.clientWidth,(1-p.y)/2*this.box.clientHeight]}
   pieces(){return Object.values(this.parts).filter(p=>p.mesh.visible&&p.label).map(p=>{const b=p.mesh.geometry;b.computeBoundingBox();const c=b.boundingBox.getCenter(new T.Vector3()).add(p.mesh.position);if(!/Trousers|Sleeve|Cap/.test(p.label))c.y=b.boundingBox.min.y+8;return[p.label,this.where(c)]})}
-  loop(){if(this.raf||!this.cur)return;let last=performance.now();const f=n=>{this.raf=0;if(!this.seen||document.hidden)return;const dt=Math.min(.1,(n-last)/1000);last=n;this.step(dt);this.draw();this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f);if(!this.vis){this.vis=true;document.addEventListener('visibilitychange',()=>document.hidden||this.loop())}}
+  // On a slow phone, drop to a simpler picture so it keeps moving
+  slow(dt){this.fr=(this.fr||0)+1;this.ft=(this.ft||0)+dt;if(this.fr<25)return;const a=this.ft/this.fr;this.fr=this.ft=0;const p=this.r.getPixelRatio();if(a>.045){if(p>1){this.r.setPixelRatio(Math.max(1,p-.5));this.size()}else if(this.r.shadowMap.enabled){this.r.shadowMap.enabled=false;this.s.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
+  loop(){if(this.raf||!this.cur)return;let last=performance.now();const f=n=>{this.raf=0;if(!this.seen||document.hidden)return;const dt=Math.min(.1,(n-last)/1000);last=n;this.slow(dt);this.step(dt);this.draw();this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f);if(!this.vis){this.vis=true;document.addEventListener('visibilitychange',()=>document.hidden||this.loop())}}
   // Wraps the face pictures around the head. Each point takes its colour from the picture that saw it best.
   paintFace(d){
     const cv=this.tx.face.image,c=cv.getContext('2d'),W=cv.width,H=cv.height,{hr,hd,hx,fem}=this.gf,p=this.photo;c.fillStyle=d.skin;c.fillRect(0,0,W,H);

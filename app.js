@@ -48,7 +48,7 @@ document.querySelector('.panel').addEventListener('click',e=>{const b=e.target.c
   if(k==='type'){delete st.own.top;for(const x of['yoke','stripe','edge'])delete st.d[x];if(v==='dress')who(isKid()?'girl':'women');if((v==='suit'||v==='dress')&&st.d.head==='cap')st.d.head='hair';if(v==='agbada'||v==='suit')st.d.sleeve='long';if(!['suit','shirt'].includes(v)&&st.d.motif==='none')Object.assign(st.d,{motif:'arches',layout:'neck',trim:'Black',thread:'Gold'})}
   if(k==='fabric')delete st.d.yoke;if(k==='trim'){delete st.d.stripe;delete st.d.edge}}
  drawDesign();sizes();push();document.querySelector(`[data-k="${k}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const s=STYLES[b.dataset.try];if(s.d.type!==st.d.type)delete st.own.top;st.d={...s.d};st.style=s.name;if(s.d.type==='dress')who(isKid()?'girl':'women');else if(s.d.type!=='shirt')who(isKid()?'boy':'men');drawDesign();sizes();push();$('fit').scrollIntoView()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const s=STYLES[b.dataset.try];if(s.d.type!==st.d.type)delete st.own.top;st.d={...s.d};st.style=s.name;if(s.d.type==='dress')who(isKid()?'girl':'women');else if(s.d.type!=='shirt')who(isKid()?'boy':'men');drawDesign();sizes();open('design');push();toRoom()});
 
 // ---- Sizes ----
 $('sizes').innerHTML=SIZE.map(([k,n,t])=>`<div class="size" id="z-${k}"><label for="n-${k}">${n}<small id="s-${k}">${t}</small></label><input type="range" id="r-${k}" aria-label="${n} slider"><input type="number" id="n-${k}" inputmode="decimal" step="any"></div>`).join('');
@@ -80,8 +80,9 @@ tog('b-close',on=>{view.focusTo=on?1:0;if(on){view.yaw=0;offBtn('b-apart',x=>vie
 $('b-save').onclick=()=>{start();if(!view)return;view.picture('#e9d0c6').toBlob(async b=>{const f=new File([b],'my-kgk-outfit.jpg',{type:'image/jpeg'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/jpeg',.92)};
 
 // ---- Tabs ----
+const toRoom=()=>scrollTo({top:document.querySelector('.room').getBoundingClientRect().top+scrollY-64,behavior:'instant'});
 const tabs=['design','size','face','order'];
-const open=t=>{for(const x of tabs){$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t);$('t-'+x).tabIndex=x===t?0:-1}if(view&&(t==='face')!==($('b-close').getAttribute('aria-pressed')==='true'))$('b-close').click();const r=document.querySelector('.room');if(r.getBoundingClientRect().top<60)scrollTo({top:r.getBoundingClientRect().top+scrollY-64,behavior:'instant'})};
+const open=t=>{for(const x of tabs){$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t);$('t-'+x).tabIndex=x===t?0:-1}if(view&&(t==='face')!==($('b-close').getAttribute('aria-pressed')==='true'))$('b-close').click();const y=document.querySelector('.room').getBoundingClientRect().top;if(y<60||innerWidth<=820)toRoom()};
 tabs.forEach((t,i)=>{$('t-'+t).onclick=()=>open(t);$('t-'+t).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+4)%4];open(n);$('t-'+n).focus()}}});
 
 // ---- Face: everything happens on this device ----
