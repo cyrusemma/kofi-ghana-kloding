@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kofi Ghana Kloding</title>
+<meta name="description" content="Agbada, kaftan, suits, shirts and dresses from Kofi Ghana Kloding in Accra. Design your outfit in 3D, fit it to your measurements and order on WhatsApp.">
+<meta name="claude:search" content="Shop website for Kofi Ghana Kloding, a clothing maker in Accra, with a 3D fitting room. Choose a style, colours and embroidery, enter height, weight and measurements, add your face, take the outfit apart, and order through WhatsApp. Wine red, gold and blush.">
+<meta name="theme-color" content="#4b0a1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%237b1230'/%3E%3Cpath d='M42 23a14 14 0 1 0 3 11H32' fill='none' stroke='%23ebc06a' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <a class="mark" href="#top" aria-label="Kofi Ghana Kloding, home"><svg viewBox="0 0 262 112" fill="none" stroke="#fff" stroke-width="15" aria-hidden="true"><path d="M8 6v100M254 6v100M84 8 34 56l50 48M178 8l50 48-50 48"/><path stroke="#ebc06a" d="M158 34A33 33 0 1 0 164 58H134"/></svg></a>
+ <nav aria-label="Main"><a href="#styles">Styles</a><a href="#fit">Fitting room</a><a href="#contact">Contact</a></nav>
+ <a class="btn gold" data-wa="Hello Kofi Ghana Kloding, I saw your website and I'd like to ask about an outfit." href="#contact">WhatsApp</a>
+</header>
+<main id="top">
+<section class="hero dark">
+ <div class="say"><h1>See your outfit on you before it is sewn</h1>
+  <p>Kofi Ghana Kloding makes agbada, kaftan, suits, shirts and ladies' wear in Accra. Choose a design, enter your size, and turn it around in 3D.</p>
+  <div class="row"><a class="btn gold" href="#fit">Open the fitting room</a><a class="btn line" href="#styles">See the styles</a></div></div>
+ <div id="hero3d" role="img" aria-label="A turning 3D model wearing Kofi Ghana Kloding designs"></div>
+</section>
+<svg class="trim" aria-hidden="true"><defs><pattern id="emb" width="64" height="46" patternUnits="userSpaceOnUse"><path d="M0 34V18L16 8l16 10v16l16 6 16-6V18" fill="none" stroke="#ebc06a" stroke-width="3"/><path d="M8 34V22l8-5 8 5v12" fill="none" stroke="#ebc06a" stroke-width="2.5" stroke-dasharray="3 4"/></pattern></defs><rect width="100%" height="46" fill="url(#emb)"/></svg>
+
+<section class="band" id="styles"><div class="in">
+ <div class="top"><h2>Styles to start from</h2><p>Try any of them in the fitting room, then change the colours and embroidery. Kofi confirms the price on WhatsApp.</p></div>
+ <div class="goods" id="goods"></div>
+</div></section>
+
+<section class="band" id="fit"><div class="in">
+ <div class="top"><h2>Your fitting room</h2><p>The outfit reshapes as you enter your size. Drag it to turn it around.</p></div>
+ <div class="room">
+  <div class="view"><div id="stage" role="img" aria-label="3D preview of your outfit"></div>
+   <div class="tools"><button type="button" id="b-spin" aria-pressed="false">Spin</button><button type="button" id="b-apart" aria-pressed="false">Take apart</button><button type="button" id="b-tape" aria-pressed="false">Sizes</button><button type="button" id="b-close" aria-pressed="false">Face</button><button type="button" id="b-save" aria-label="Save picture">Save</button></div></div>
+  <div class="panel">
+   <div class="tabs" role="tablist"><button role="tab" id="t-design" aria-controls="p-design" aria-selected="true">Design</button><button role="tab" id="t-size" aria-controls="p-size" aria-selected="false">Size</button><button role="tab" id="t-face" aria-controls="p-face" aria-selected="false">Face</button><button role="tab" id="t-order" aria-controls="p-order" aria-selected="false">Order</button></div>
+   <div class="pane" id="p-design" role="tabpanel" aria-labelledby="t-design"></div>
+   <div class="pane" id="p-size" role="tabpanel" aria-labelledby="t-size" hidden>
+    <p class="hint">Start with height and weight. The rest is estimated from them until you type your own.</p>
+    <fieldset><legend>Body</legend><div class="opts" id="o-sex"></div></fieldset>
+    <fieldset><legend>Units for the tape</legend><div class="opts" id="o-unit"></div></fieldset>
+    <div id="sizes"></div><button class="btn line" type="button" id="reset">Clear my sizes</button></div>
+   <div class="pane" id="p-face" role="tabpanel" aria-labelledby="t-face" hidden>
+    <p>Put your own face on the model. The picture stays on your phone or computer. It is never uploaded or sent to Kofi.</p>
+    <div class="row"><button class="btn" type="button" id="scan">Use my camera</button><button class="btn line" type="button" id="up">Choose a photo</button><button class="btn line" type="button" id="noface" hidden>Remove my face</button></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p class="hint" id="facemsg" role="status"></p>
+    <fieldset><legend>Skin tone</legend><div class="opts sw" id="o-skin"></div></fieldset>
+    <fieldset><legend>Head</legend><div class="opts" id="o-head"></div></fieldset></div>
+   <form class="pane" id="p-order" role="tabpanel" aria-labelledby="t-order" hidden>
+    <label>Your name<input id="name" autocomplete="name"></label><label>When do you need it?<input type="date" id="when"></label><label>Anything else<textarea id="note"></textarea></label>
+    <div><p class="hint">Your message</p><div class="prev" id="prev"></div></div>
+    <div class="row"><button class="btn" type="submit">Open in WhatsApp</button><button class="btn line" type="button" id="copy">Copy message</button></div>
+    <p class="hint">Want Kofi to see it too? Save the picture and attach it in the chat.</p></form>
+  </div></div>
+</div></section>
+
+<section class="band dark" id="contact"><div class="in shop">
+ <img src="images/shop-sign.jpg" alt="The lit Kofi Ghana Kloding shop sign at night" loading="lazy">
+ <div><h2>Look for the KGK sign in Accra</h2><div class="tel"><a href="tel:+233248928277">024 892 8277</a><a href="tel:+233541043846">054 104 3846</a></div>
+  <div class="row"><a class="btn gold" data-wa="Hello Kofi Ghana Kloding, please where is your shop and when are you open?" href="#contact">Ask for directions</a><a class="btn line" href="https://www.instagram.com/kofighclothing" target="_blank" rel="noopener">Instagram</a></div></div>
+</div></section>
+</main>
+<footer><div class="in"><span>Kofi Ghana Kloding, Accra, Ghana</span><a href="#top">Back to top</a></div></footer>
+<dialog id="dlg" aria-label="Fit your face"><div><p id="dtip">Fit your face to the oval: hairline at the top, chin at the bottom.</p><canvas id="cam" width="480" height="600"></canvas><label>Size<input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1"></label><div class="row"><button class="btn" type="button" id="use">Take picture</button><button class="btn line" type="button" id="cancel">Cancel</button></div></div></dialog>
+<script src="studio.js" defer></script><script src="app.js" defer></script>
+</body>
+</html>
