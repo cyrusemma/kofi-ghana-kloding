@@ -34,14 +34,16 @@ function curve(k){
 // ---------- Fabric and embroidery, painted on a canvas in centimetres ----------
 const MOTIF={
   arches(c,w,h){const s=w/4;for(let y=s*.2;y<h-s*.7;y+=s*1.02)for(let i=0;i<4;i++){const x=i*s,d=i%2?1:0,p=(o)=>{c.beginPath();const t=y+o+(d?s*.18:0);c.moveTo(x+o,t+s*.72);c.lineTo(x+o,t+s*.25);c.lineTo(x+s/2,t+(d?s*.42:s*.02));c.lineTo(x+s-o,t+s*.25);c.lineTo(x+s-o,t+s*.72);c.stroke()};c.lineWidth=.28;c.setLineDash([]);p(.35);c.lineWidth=.22;c.setLineDash([.4,.4]);p(1.1)}c.setLineDash([])},
-  circles(c,w,h){const r=w/4;c.lineWidth=.2;for(let y=0;y<=h+r;y+=r)for(let x=0;x<=w+r;x+=r){c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.beginPath();c.arc(x,y,.4,0,7);c.fill()}},
+  circles(c,w,h){const r=w/4;c.lineWidth=.32;for(let y=0;y<=h+r;y+=r)for(let x=0;x<=w+r;x+=r){c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.beginPath();c.arc(x,y,.4,0,7);c.fill()}},
   diamonds(c,w,h){const s=Math.max(w/Math.max(1,Math.round(w/6)),3);for(let y=0;y<h+s;y+=s*1.15)for(let x=s/2;x<w+s;x+=s){for(const[k,l]of[[.48,.3],[.32,.22],[.14,.5]]){c.lineWidth=l;c.beginPath();c.moveTo(x,y+s*(.55-k));c.lineTo(x+s*k,y+s*.55);c.lineTo(x,y+s*(.55+k));c.lineTo(x-s*k,y+s*.55);c.closePath();c.stroke()}}},
   floral(c,w,h){for(let y=2,j=0;y<h+5;y+=5.2,j++)for(let x=(j%2)*3.2;x<w+5;x+=6.4){c.save();c.translate(x,y);c.rotate(j+x);for(let i=0;i<5;i++){c.rotate(2*PI/5);c.beginPath();c.ellipse(0,1.45,.95,1.05,0,0,7);c.fill()}c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(3,3,2,5.5);c.lineWidth=.3;c.stroke();c.restore()}},
   dots(c,w,h){for(let y=.6,j=0;y<h;y+=.9,j++)for(let x=j%2*.55+.4;x<w;x+=1.1){c.beginPath();c.arc(x,y,.17,0,7);c.fill()}}
 };
-function motif(c,name,x,y,w,h,bg,th){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle=bg;c.fillRect(x,y,w,h);c.translate(x,y);c.strokeStyle=c.fillStyle=th;(MOTIF[name]||(()=>{}))(c,w,h);c.restore()}
-function paint(cv,g,d,robe){
-  const c=cv.getContext('2d'),W=g.half*2,H=g.top-g.hem;c.setTransform(1,0,0,1,0,0);c.fillStyle=d.fabric;c.fillRect(0,0,cv.width,cv.height);
+function motif(c,name,x,y,w,h,bg,th){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle=bg;c.fillRect(x,y,w,h);c.translate(x,y);c.strokeStyle=c.fillStyle=th;const m=MOTIF[name]||(()=>{});
+  if(!/^#00/.test(th)){const q=c.canvas.width/2048;c.shadowColor='#000b';c.shadowBlur=2.5*q;c.shadowOffsetX=2.2*q;c.shadowOffsetY=2.8*q}m(c,w,h);c.shadowColor='transparent';
+  c.restore()}
+function paint(cv,g,d,robe,shine){
+  const c=cv.getContext('2d');c.shadowColor='transparent';const W=g.half*2,H=g.top-g.hem;c.setTransform(1,0,0,1,0,0);c.fillStyle=d.fabric;c.fillRect(0,0,cv.width,cv.height);
   c.setTransform(cv.width/W,0,0,cv.height/H,cv.width/2,0);           // now 1 unit = 1 cm, x=0 is the middle
   const seam=(a)=>{c.beginPath();a.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()};
   const k=g.k,box=(x,y,w,h,l=.35)=>{c.strokeStyle=d.thread;c.lineWidth=l;c.strokeRect(x,y,w,h)};
@@ -69,28 +71,41 @@ function paint(cv,g,d,robe){
     const x=7*k,w=7*k;c.fillStyle=d.stripe||d.trim;c.fillRect(x,-2,w,H+2);motif(c,d.motif,x+.7,-1,w-1.4,36*k,d.trim,d.thread)}
 }
 
+// Each cloth is a small repeating height picture. `size` is how many centimetres it covers.
+function noise(n){const a=new Float32Array(n);let s=7;for(let i=0;i<n;i++){s=(s*16807)%2147483647;a[i]=s/2147483647}return a}
+const CLOTH={
+  cotton:{size:3,bump:.5,sheen:.25,rough:.86,h(x,y,n){const a=Math.floor(x*32),b=Math.floor(y*32),u=x*32%1,v=y*32%1;return(a+b)%2?.35+.6*Math.sin(u*PI)*(.8+.2*n[a%64]):.35+.6*Math.sin(v*PI)*(.8+.2*n[b%64+64])}},
+  linen:{size:5,bump:.95,sheen:.12,rough:.93,h(x,y,n){const a=Math.floor(x*34),b=Math.floor(y*34),u=x*34%1,v=y*34%1,q=n[a%64]*.5+.5,w=n[b%64+64]*.5+.5;return(a+b)%2?.15+.8*Math.sin(u*PI)*q:.15+.8*Math.sin(v*PI)*w}},
+  wool:{size:3,bump:.6,sheen:.5,rough:.9,h(x,y,n){const d=(x*20+y*20)%1,b=Math.floor(y*40);return .3+.5*Math.sin(d*PI)+.16*n[(b*7+Math.floor(x*40))%512]}},
+  brocade:{size:16,bump:.28,sheen:.3,rough:.62,gloss:1,h(x,y){const f=(cx,cy)=>{let dx=x-cx,dy=y-cy;dx-=Math.round(dx);dy-=Math.round(dy);const d=Math.hypot(dx,dy),t=Math.atan2(dy,dx);return d<.2+.075*Math.cos(t*8)&&!(d>.1&&d<.125)&&d>.035||Math.abs(d-.315)<.012+.008*Math.cos(t*16)},on=f(.25,.25)||f(.75,.75)||f(.25,1.25)||f(1.25,.25);const g=.12*Math.sin(x*160*PI);return on?.78+g:.3+.12*Math.sin((x+y)*110*PI)}}
+};
+const clothTex={};
+function clothMaps(name){
+  if(clothTex[name])return clothTex[name];const c=CLOTH[name],S=512,n=noise(512),mk=()=>{const v=document.createElement('canvas');v.width=v.height=S;return v},a=mk(),b=mk(),A=a.getContext('2d'),B=b.getContext('2d'),I=A.createImageData(S,S),J=B.createImageData(S,S);
+  for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i+=4){const h=clamp(c.h(x/S,y/S,n),0,1),g=c.gloss?(h>.55?.62:1):1;I.data[i]=I.data[i+1]=I.data[i+2]=h*255;I.data[i+3]=J.data[i+3]=255;J.data[i]=J.data[i+2]=0;J.data[i+1]=g*255}
+  A.putImageData(I,0,0);B.putImageData(J,0,0);const t=v=>{const q=new T.CanvasTexture(v);q.wrapS=q.wrapT=T.RepeatWrapping;q.channel=1;q.repeat.set(1/c.size,1/c.size);q.anisotropy=8;return q};
+  return clothTex[name]={...c,map:t(a),shine:t(b)};
+}
+
 export class Viewer{
   constructor(box,o={}){
-    this.box=box;this.o=o;this.parts={};this.apart=0;this.apartTo=0;this.yaw=o.yaw??-.35;this.pitch=.04;this.spin=o.spin??true;this.focus=0;this.focusTo=0;this.tape=false;this.cur=null;this.t=0;this.labels=[];
+    this.box=box;this.o=o;this.parts={};this.apart=0;this.apartTo=0;this.yaw=o.yaw??-.35;this.pitch=.04;this.spin=o.spin??true;this.focus=0;this.focusTo=0;this.near=0;this.nearTo=0;this.tape=false;this.cur=null;this.t=0;this.labels=[];
     const r=this.r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
     r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=T.NeutralToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;box.append(r.domElement);
-    const s=this.s=new T.Scene();const pm=new T.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.42;
+    const s=this.s=new T.Scene();const pm=new T.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.55;
     this.cam=new T.PerspectiveCamera(26,1,10,3000);
-    const sun=new T.DirectionalLight('#fff3e2',2.5);sun.position.set(-150,300,260);sun.target.position.set(0,90,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+    const sun=new T.DirectionalLight('#fff1e0',2.35);sun.position.set(-190,270,250);sun.target.position.set(0,90,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
     Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:50,far:750});sun.shadow.bias=-.0008;sun.shadow.normalBias=1.2;s.add(sun,sun.target);
-    const rim=new T.DirectionalLight('#ffd9b8',1.3);rim.position.set(220,190,-200);s.add(rim);
+    const rim=new T.DirectionalLight('#ffe2c8',2.1);rim.position.set(210,210,-190);s.add(rim);const fill=new T.DirectionalLight('#e9e4ff',.55);fill.position.set(230,90,220);s.add(fill);
     this.g=new T.Group();s.add(this.g);
-    const gc=document.createElement('canvas');gc.width=gc.height=128;const x=gc.getContext('2d'),gr=x.createRadialGradient(64,64,6,64,64,64);gr.addColorStop(0,'#0009');gr.addColorStop(1,'#0000');x.fillStyle=gr;x.fillRect(0,0,128,128);
+    const gc=document.createElement('canvas');gc.width=gc.height=128;const x=gc.getContext('2d'),gr=x.createRadialGradient(64,64,6,64,64,64);gr.addColorStop(0,'#1c0d0c90');gr.addColorStop(.45,'#1c0d0c38');gr.addColorStop(1,'#1c0d0c00');x.fillStyle=gr;x.fillRect(0,0,128,128);
     const fl=this.floor=new T.Mesh(new T.PlaneGeometry(130,100),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),transparent:true,depthWrite:false}));fl.rotation.x=-PI/2;fl.position.y=.2;s.add(fl);
-    // weave
-    const wc=document.createElement('canvas');wc.width=wc.height=32;const w=wc.getContext('2d');for(let i=0;i<8;i++)for(let j=0;j<8;j++){w.fillStyle=(i+j)%2?'#999':'#666';w.fillRect(i*4,j*4,4,4);w.fillStyle='#bbb';(i+j)%2?w.fillRect(i*4+1,j*4,1,4):w.fillRect(i*4,j*4+1,4,1)}
-    this.weave=new T.CanvasTexture(wc);this.weave.wrapS=this.weave.wrapT=T.RepeatWrapping;this.weave.repeat.set(36,36);this.weave.anisotropy=4;
     this.time={value:0};this.sway={value:o.still?0:1};
-    const cloth=(p={})=>{const m=new T.MeshPhysicalMaterial({roughness:.82,side:T.DoubleSide,bumpMap:this.weave,bumpScale:.35,sheen:.35,sheenRoughness:.6,...p});
+    this.cloths=[];const cloth=(p={})=>{const m=new T.MeshPhysicalMaterial({roughness:.82,side:T.DoubleSide,sheen:.35,sheenRoughness:.55,...p});this.cloths.push(m);
       m.onBeforeCompile=q=>{q.uniforms.uT=this.time;q.uniforms.uS=this.sway;q.vertexShader='uniform float uT,uS;attribute float loose;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ww=loose*uS;transformed.x+=ww*1.5*sin(uT*1.3+position.y*.045);transformed.z+=ww*1.8*sin(uT*1.7+position.x*.07+position.y*.03);')};return m};
-    const tex=()=>{const c=document.createElement('canvas');c.width=c.height=o.small?1024:2048;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
-    this.tx={top:tex(),robe:tex(),face:tex()};this.tx.face.image.width=1024;this.tx.face.image.height=768;
-    this.m={top:cloth({map:this.tx.top}),robe:cloth({map:this.tx.robe}),cloth:cloth(),robeBack:cloth(),trouser:cloth(),collar:cloth(),cap:cloth(),
+    const tex=()=>{const c=document.createElement('canvas');c.width=c.height=o.small?1024:2048;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t},gl=()=>{const c=document.createElement('canvas');c.width=c.height=1024;return new T.CanvasTexture(c)};
+    this.tx={top:tex(),robe:tex(),face:tex(),topShine:gl(),robeShine:gl()};this.tx.face.image.width=1024;this.tx.face.image.height=768;
+    this.m={top:cloth({map:this.tx.top,roughnessMap:this.tx.topShine,metalnessMap:this.tx.topShine,roughness:1,metalness:1}),robe:cloth({map:this.tx.robe,roughnessMap:this.tx.robeShine,metalnessMap:this.tx.robeShine,roughness:1,metalness:1}),cloth:cloth(),robeBack:cloth(),trouser:cloth(),collar:cloth(),cap:cloth(),
       skin:new T.MeshStandardMaterial({roughness:.62}),face:new T.MeshStandardMaterial({roughness:.66,map:this.tx.face}),hair:new T.MeshStandardMaterial({color:'#17110f',roughness:.95}),shoe:new T.MeshStandardMaterial({color:'#1b1110',roughness:.32}),form:new T.MeshStandardMaterial({color:'#d8c3b4',roughness:.9}),tape:new T.MeshBasicMaterial({color:'#c2183f',side:T.DoubleSide})};
     this.controls();
     new ResizeObserver(()=>this.size()).observe(box);this.size();
@@ -115,13 +130,13 @@ export class Viewer{
     if(!q||q.nu!==nu||q.nv!==nv){
       if(q){this.g.remove(q.mesh);q.mesh.geometry.dispose()}
       const n=(nu+1)*(nv+1),g=new T.BufferGeometry(),ix=[];
-      g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));g.setAttribute('loose',new T.BufferAttribute(new Float32Array(n),1));
+      g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));g.setAttribute('uv1',new T.BufferAttribute(new Float32Array(n*2),2));g.setAttribute('loose',new T.BufferAttribute(new Float32Array(n),1));
       for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+nu+1;ix.push(a,a+1,c,a+1,c+1,c)}g.setIndex(ix);
       q=this.parts[key]={mesh:new T.Mesh(g,mat),nu,nv};q.mesh.castShadow=q.mesh.receiveShadow=true;q.mesh.frustumCulled=false;this.g.add(q.mesh);
     }
-    const g=q.mesh.geometry,P=g.attributes.position.array,U=g.attributes.uv.array,L=g.attributes.loose.array;let i=0;
-    for(let v=0;v<=nv;v++)for(let u=0;u<=nu;u++,i++){const p=f(u/nu,v/nv);P[i*3]=p[0];P[i*3+1]=p[1];P[i*3+2]=p[2];const t=o.uv?o.uv(p,u/nu,v/nv):[u/nu,1-v/nv];U[i*2]=t[0];U[i*2+1]=t[1];L[i]=o.loose?o.loose(p,v/nv):0}
-    g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=g.attributes.loose.needsUpdate=true;g.computeVertexNormals();
+    const g=q.mesh.geometry,P=g.attributes.position.array,U=g.attributes.uv.array,L=g.attributes.loose.array,V=g.attributes.uv1.array;let i=0;
+    for(let v=0;v<=nv;v++)for(let u=0;u<=nu;u++,i++){const p=f(u/nu,v/nv);P[i*3]=p[0];P[i*3+1]=p[1];P[i*3+2]=p[2];const t=o.uv?o.uv(p,u/nu,v/nv):[u/nu,1-v/nv];U[i*2]=t[0];U[i*2+1]=t[1];V[i*2]=o.closed?Math.round((o.girth||48)/16)*16*u/nu:p[0];V[i*2+1]=p[1];L[i]=o.loose?o.loose(p,v/nv):0}
+    g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=g.attributes.uv1.needsUpdate=g.attributes.loose.needsUpdate=true;g.computeVertexNormals();
     if(o.closed){const N=g.attributes.normal;for(let v=0;v<=nv;v++){const a=v*(nu+1),b=a+nu,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}}
     q.mesh.material=mat;q.mesh.visible=true;q.used=true;q.off=o.off||[0,0,0];q.label=o.label;return q.mesh;
   }
@@ -148,7 +163,7 @@ export class Viewer{
     const nm=ty==='suit'?'Jacket':ty==='dress'?'Dress':ty==='shirt'?'Shirt':'Kaftan';
     for(const[n,a,z]of[['front',0,1],['back',PI,-1]])this.mesh(n,z>0?this.m.top:this.m.cloth,56,72,(u,v)=>at(a+u*PI,mix(top,hem,v)),{uv:planar(this.gt),loose:lt,off:[0,0,z*(ag?34:42)],label:nm+' '+n});
     // arms and sleeves
-    const ang=ag?.42:.2,arm=m.sleeve,ar=m.chest*.32/(2*PI),lenS=d.sleeve==='short'?.44:.985;
+    const ang=ag?.33:.17,arm=m.sleeve,ar=m.chest*.32/(2*PI),lenS=d.sleeve==='short'?.44:.985;
     const hs=women?.88:1;
     for(const s of[1,-1]){
       const B=[sh-1.6,yS-9],D=[Math.sin(ang),-Math.cos(ang)],P=(t,z)=>new T.Vector3(s*(B[0]+D[0]*t),B[1]+D[1]*t,z);
@@ -179,10 +194,10 @@ export class Viewer{
     this.mesh('collar',this.m.collar,40,6,(u,v)=>{const a=u*2*PI+PI/2,fr=Math.max(0,Math.sin(a)),dip=ch>2?1.6*fr**8:0,r=nk+1+(ch>2?v*.9:.25*Math.sin(v*PI));return[r*Math.cos(a),yN+.6+(1-v)*ch-dip,-.6+r*Math.sin(a)]},{closed:true,off:[0,14,0]});
     // robe of the agbada: long at the front and back, short over the arms
     if(ag){
-      const rh=Math.max(10,yS-m.top),sd=yS-arm*.8,R=sh+arm*.8*Math.sin(ang)+11,dp=Math.max(C[1],Wa[1]+belly,Hi[1]);this.gr={top:yN+1.9,hem:rh,half:R+5,k:k*1.02,waist:yW};
-      const rp=curve([[yN+1.9,nk+1.5,nk+1.6],[yN-.4,nk+4,nk+3],[yS+1.8,sh*.82,C[1]*.78+1.2],[yS-2,sh+2,C[1]+1.6],[yS-9,sh+7.5,C[1]+3],[yC-4,mix(sh,R,.72),dp+4],[sd,R,dp+6],[rh,R*.93,dp+8.5]]);
+      const rh=Math.max(10,yS-m.top),sd=yS-arm*.8,R=sh+arm*.8*Math.sin(ang)+8.5,dp=Math.max(C[1],Wa[1]+belly,Hi[1]);this.gr={top:yN+1.9,hem:rh,half:R+5,k:k*1.02,waist:yW};
+      const rp=curve([[yN+1.9,nk+1.5,nk+1.6],[yN-.4,nk+4,nk+3],[yS+1.8,sh*.82,C[1]*.78+1.2],[yS-2,sh+.8,C[1]+1.6],[yS-9,sh+4.6,C[1]+2.6],[yC-4,mix(sh,R,.6),dp+3],[mix(yC,sd,.55),mix(sh,R,.88),dp+3.6],[sd,R,dp+4.5],[rh,R*.95,dp+7]]);
       for(const[n,a,z]of[['robeFront',0,1],['robeBack',PI,-1]])this.mesh(n,z>0?this.m.robe:this.m.robeBack,96,80,(u,v)=>{
-        const th=a+u*PI,co=Math.cos(th),y=mix(yN+1.9,mix(rh,sd,smooth(Math.abs(co),.72,.99)),v),p=rp(y),low=smooth(yS-y,4,70),side=smooth(Math.abs(p[0]*co),11*k,26*k),f=low*(.35+side)*(1.7*Math.cos(th*15+z)+1.1*Math.cos(th*26+1.3));
+        const th=a+u*PI,co=Math.cos(th),y=mix(yN+1.9,mix(rh,sd,smooth(Math.abs(co),.72,.99)),v),p=rp(y),low=smooth(yS-y,4,70),side=smooth(Math.abs(p[0]*co),11*k,26*k),bend=(yS-y)*.012*Math.sign(co),f=low*(.4+side)*(1.9*Math.cos(th*13+z+bend)+1.15*Math.cos(th*23+1.3-bend)+.55*Math.cos(th*41+bend*2));
         return[p[0]*pow(co,.95)+f*.35*co,y,(z>0?belly*.5*low:0)+(p[1]+f)*pow(Math.sin(th),.8)]},{uv:planar(this.gr),loose:p=>smooth(yS-p[1],10,90),off:[0,0,z*82],label:z>0?'Robe front':'Robe back'});
     }
     // head
@@ -209,8 +224,11 @@ export class Viewer{
   colour(){
     const d=this.d,M=this.m,dark=new T.Color(d.fabric);M.cloth.color.set(d.fabric);M.robeBack.color.set(d.fabric);M.trouser.color.set(d.trousers||(d.type==='shirt'?'#23252b':d.fabric));
     M.collar.color.set(d.type==='suit'?'#f4f2ef':d.type==='shirt'?d.fabric:d.layout==='plain'?d.fabric:d.trim);M.cap.color.copy(dark).multiplyScalar(.92);M.skin.color.set(d.skin);
-    paint(this.tx.top.image,this.gt,d.type==='agbada'?{...d,layout:'plain'}:d,false);this.tx.top.needsUpdate=true;
-    if(d.type==='agbada'){paint(this.tx.robe.image,this.gr,d,true);this.tx.robe.needsUpdate=true}
+    const cl=clothMaps(d.cloth||'cotton');for(const m of this.cloths){const own=m===M.top||m===M.robe;if(m.bumpMap!==cl.map){m.bumpMap=cl.map;m.needsUpdate=true}m.bumpScale=cl.bump*3;m.sheen=cl.sheen;m.sheenColor=new T.Color(d.fabric).lerp(new T.Color('#fff'),.45);if(!own){m.roughness=cl.rough;const sh=cl.gloss?cl.shine:null;if(m.roughnessMap!==sh){m.roughnessMap=sh;m.needsUpdate=true}}}
+    const g=Math.round(cl.rough*255).toString(16).padStart(2,'0'),metal=/^#(e2c07f|8a6444|c9ced4|c08f33)$/i.test(d.thread),gd={...d,fabric:'#00'+g+'00',trim:'#00'+g+'00',yoke:d.yoke&&'#00'+g+'00',stripe:'#00'+g+'00',edge:'#00'+g+'00',thread:metal?'#005c90':'#007800'};
+    const top=d.type==='agbada'?{layout:'plain'}:{};paint(this.tx.top.image,this.gt,{...d,...top},false);this.tx.top.needsUpdate=true;
+    if(d.type==='suit'||d.type==='shirt'){const c=this.tx.topShine.image.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#00'+g+'00';c.fillRect(0,0,1024,1024)}else paint(this.tx.topShine.image,this.gt,{...gd,...top},false);this.tx.topShine.needsUpdate=true;
+    if(d.type==='agbada'){paint(this.tx.robe.image,this.gr,d,true);this.tx.robe.needsUpdate=true;paint(this.tx.robeShine.image,this.gr,gd,true);this.tx.robeShine.needsUpdate=true}
     this.paintFace(d);
     this.tx.face.needsUpdate=true;
   }
@@ -222,7 +240,7 @@ export class Viewer{
     this.t+=dt;this.time.value=this.t;const q=1-Math.exp(-dt*7);
     if(this.dirty){let far=0;for(const k in this.to){if(typeof this.to[k]!=='number')continue;const v=this.to[k]-this.cur[k];far=Math.max(far,Math.abs(v));this.cur[k]=Math.abs(v)<.06?this.to[k]:this.cur[k]+v*q}this.build();if(far<.06)this.dirty=false;if(!this.dirty)this.paintNow=true}
     if(this.paintNow){this.colour();this.paintNow=false}
-    this.apart+=(this.apartTo-this.apart)*q;this.focus+=(this.focusTo-this.focus)*q;
+    this.apart+=(this.apartTo-this.apart)*q;this.focus+=(this.focusTo-this.focus)*q;this.near+=(this.nearTo-this.near)*q;
     if(!this.drag){if(this.spin)this.yaw+=dt*.32;else if(this.vel){this.yaw+=this.vel;this.vel*=.92;if(Math.abs(this.vel)<.0005)this.vel=0}}
   }
   draw(){
@@ -231,7 +249,8 @@ export class Viewer{
     const see=this.tape&&this.d?.type==='agbada';this.m.robe.transparent=this.m.robeBack.transparent=see;this.m.robe.opacity=this.m.robeBack.opacity=see?.28:1;this.m.robe.depthWrite=this.m.robeBack.depthWrite=!see;
     this.g.rotation.y=this.yaw;this.g.updateMatrixWorld();const kid=/boy|girl/.test(this.d.sex),H=this.cur.height,A=this.cam.aspect,tan=Math.tan(13*PI/180);
     const hF=mix(this.o.frame||(kid?H*1.3:212),300*Math.max(1,.8/A)*(kid?H/172:1),a),wF=mix(this.d.type==='agbada'?148*(kid?H/172:1):118*(kid?H/172:1),235*(kid?H/172:1),a),dist=mix(Math.max(hF/2/tan,wF/2/tan/A),(kid?70:92)+H*.05,this.focus),y=mix(this.o.mid??(kid?H*.57:98-a*2),H*.91,this.focus);
-    this.cam.position.set(0,y+Math.sin(this.pitch)*dist,Math.cos(this.pitch)*dist);this.cam.lookAt(0,y,0);this.r.render(this.s,this.cam);this.o.onDraw?.(this);
+    const D=mix(dist,kid?70:92,this.near),Y=mix(y,H*.725,this.near);
+    this.cam.position.set(0,Y+Math.sin(this.pitch)*D,Math.cos(this.pitch)*D);this.cam.lookAt(0,Y,0);this.r.render(this.s,this.cam);this.o.onDraw?.(this);
   }
   where(v){const p=v.clone();this.g.localToWorld(p);p.project(this.cam);return[(p.x+1)/2*this.box.clientWidth,(1-p.y)/2*this.box.clientHeight]}
   pieces(){return Object.values(this.parts).filter(p=>p.mesh.visible&&p.label).map(p=>{const b=p.mesh.geometry;b.computeBoundingBox();const c=b.boundingBox.getCenter(new T.Vector3()).add(p.mesh.position);if(!/Trousers|Sleeve|Cap/.test(p.label))c.y=b.boundingBox.min.y+8;return[p.label,this.where(c)]})}
@@ -256,7 +275,11 @@ export class Viewer{
         const w=wf+ws;O[k]=mix(sk[0],o0+sk[0]*(1-w),edge);O[k+1]=mix(sk[1],o1+sk[1]*(1-w),edge);O[k+2]=mix(sk[2],o2+sk[2]*(1-w),edge)}}
     c.putImageData(out,0,0);
   }
+  // A small picture of the outfit from the shoulders down. The face is left out on purpose.
+  thumb(){const k=['apart','focus','near','yaw','tape'],o=k.map(n=>this[n]);this.apart=this.focus=this.near=0;this.yaw=-.3;const c=this.picture(['#f3e6e1','#d9bdb3'],600,750);k.forEach((n,i)=>this[n]=o[i]);this.draw();
+    const v=new T.Vector3(0,this.cur.height*.845,0),y=(()=>{const a=this.cam.aspect;this.cam.aspect=.8;this.cam.updateProjectionMatrix();const f=this.focus,n=this.near,ap=this.apart;this.focus=this.near=this.apart=0;this.draw();v.project(this.cam);this.focus=f;this.near=n;this.apart=ap;this.cam.aspect=a;this.cam.updateProjectionMatrix();this.draw();return(1-v.y)/2*750})();
+    const q=document.createElement('canvas');q.width=200;q.height=230;const h=Math.min(750-y,400),w=h*200/230;q.getContext('2d').drawImage(c,300-w/2,y,w,h,0,0,200,230);return q.toDataURL('image/jpeg',.8)}
   // A still picture, for saving
-  picture(bg){const w=1080,h=1350,s=[this.box.clientWidth,this.box.clientHeight],pr=this.r.getPixelRatio();this.r.setPixelRatio(1);this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.draw();
-    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.drawImage(this.r.domElement,0,0);this.r.setPixelRatio(pr);this.r.setSize(...s);this.cam.aspect=s[0]/s[1];this.cam.updateProjectionMatrix();this.draw();return c}
+  picture(bg,w=1080,h=1350){const s=[this.box.clientWidth,this.box.clientHeight],pr=this.r.getPixelRatio();this.r.setPixelRatio(1);this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.draw();
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(Array.isArray(bg)){const g=x.createRadialGradient(w*.5,h*.4,0,w*.5,h*.4,h*.75);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);x.fillStyle=g}else x.fillStyle=bg;x.fillRect(0,0,w,h);x.drawImage(this.r.domElement,0,0);this.r.setPixelRatio(pr);this.r.setSize(...s);this.cam.aspect=s[0]/s[1];this.cam.updateProjectionMatrix();this.draw();return c}
 }
